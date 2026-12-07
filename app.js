@@ -3,40 +3,83 @@ const $ = s => document.querySelector(s);
 const MODEL = 'gemini-2.5-flash';
 
 const DEMOS = {
-  cs: {
-    title: 'Архитектура ПО и Базы Данных',
-    cards: [
-      { topic: 'ООП', term: 'Инкапсуляция', def: 'Объединение данных и методов в классе с сокрытием внутренней реализации от прямого доступа.', exp: 'Позволяет менять внутреннюю логику класса без поломки внешнего кода.', distractors: ['Способность одного интерфейса принимать разные формы в наследниках', 'Автоматическая очистка неиспользуемой памяти сборщиком мусора', 'Сериализация объекта в поток байтов для передачи по сети'] },
-      { topic: 'ООП', term: 'Полиморфизм', def: 'Способность объектов разных классов обрабатывать одинаковые вызовы методов по-своему.', exp: 'Например, метод draw() у Circle и Square работает по-разному через единый интерфейс.', distractors: ['Запрет наследования от базового класса', 'Хранение всех переменных в глобальной области видимости', 'Разделение монолита на независимые микросервисы'] },
-      { topic: 'БД', term: 'Нормализация БД (3НФ)', def: 'Приведение таблиц к виду, где неключевые атрибуты зависят только от первичного ключа.', exp: 'Устраняет дублирование данных и аномалии при обновлении записей.', distractors: ['Сжатие файлов БД для экономии места на диске', 'Объединение всех таблиц в одну для ускорения SELECT', 'Шифрование столбцов с персональными данными'] },
-      { topic: 'БД', term: 'Индекс в SQL', def: 'Дополнительная структура (обычно B-Tree), ускоряющая поиск строк, но замедляющая INSERT/UPDATE.', exp: 'При изменении данных СУБД вынуждена перестраивать дерево индекса.', distractors: ['Уникальный идентификатор строки, который нельзя менять', 'Журнал транзакций для отката при сбое', 'Ограничение целостности, запрещающее NULL'] },
-      { topic: 'API', term: 'Идемпотентность HTTP-метода', def: 'Свойство операции, при котором повторный идентичный запрос дает тот же результат, что и первый.', exp: 'GET, PUT и DELETE идемпотентны, а POST — нет (создаст дубликат).', distractors: ['Обязательное шифрование запроса по TLS', 'Сжатие JSON-ответа алгоритмом Gzip', 'Асинхронная обработка через брокер сообщений'] },
-      { topic: 'Алгоритмы', term: 'Коллизия хеш-таблицы', def: 'Ситуация, когда хеш-функция возвращает одинаковый индекс для двух разных ключей.', exp: 'Решается методом цепочек или открытой адресацией; в худшем случае поиск O(n).', distractors: ['Переполнение стека при глубокой рекурсии', 'Взаимная блокировка двух потоков (deadlock)', 'Утечка памяти при циклической ссылке'] }
+  db: {
+    subject: 'Базы данных',
+    title: 'Транзакции и свойства ACID',
+    notes: [
+      { heading: '1. Что такое транзакция', items: ['Транзакция — группа последовательных операций с БД, которая выполняется как единое целое: либо успешно целиком (COMMIT), либо полностью отменяется (ROLLBACK).'] },
+      { heading: '2. Четыре свойства ACID (записать обязательно)', items: ['Atomicity (Атомарность) — принцип «всё или ничего».', 'Consistency (Согласованность) — БД переходит из одного валидного состояния в другое без нарушения правил.', 'Isolation (Изолированность) — параллельные транзакции не мешают друг другу.', 'Durability (Долговечность) — после COMMIT данные сохранятся даже при сбое питания.'] },
+      { heading: '3. Уровни изоляции (от слабого к строгому)', items: ['Read Uncommitted → Read Committed → Repeatable Read → Serializable (полная изоляция, но самая низкая скорость).'] }
+    ],
+    game1: {
+      title: 'Соберите жизненный цикл банковской транзакции',
+      desc: 'Расположите этапы перевода денег между счетами в правильной последовательности:',
+      steps: [
+        'Открытие транзакции (BEGIN TRANSACTION)',
+        'Проверка баланса отправителя и блокировка строки',
+        'Списание суммы со счёта отправителя (UPDATE)',
+        'Зачисление суммы на счёт получателя (UPDATE)',
+        'Фиксация изменений в журнале и базе (COMMIT)'
+      ]
+    },
+    pairs: [
+      { term: 'Atomicity', def: 'Принцип «всё или ничего» при выполнении операций' },
+      { term: 'Durability', def: 'Гарантия сохранности данных после сбоя системы' },
+      { term: 'ROLLBACK', def: 'Полный откат всех незафиксированных изменений' },
+      { term: 'Serializable', def: 'Самый строгий и медленный уровень изоляции' },
+      { term: 'Dirty Read', def: 'Чтение данных, которые ещё не подтверждены другой транзакцией' }
     ]
   },
   econ: {
-    title: 'Микроэкономика и рынки',
-    cards: [
-      { topic: 'База', term: 'Альтернативная стоимость', def: 'Ценность наилучшего из упущенных вариантов при принятии экономического решения.', exp: 'Показывает реальную цену выбора в условиях ограниченных ресурсов.', distractors: ['Сумма бухгалтерских расходов на производство', 'Налог на добавленную стоимость в чеке', 'Разница между розничной и оптовой ценой'] },
-      { topic: 'Спрос', term: 'Неэластичный спрос (|E| < 1)', def: 'Процентное изменение объема спроса меньше процентного изменения цены.', exp: 'Характерно для товаров первой необходимости: рост цены увеличивает выручку.', distractors: ['Малейший рост цены обнуляет продажи', 'Дефицит товара при фиксированной цене', 'Равенство спроса и предложения на рынке'] },
-      { topic: 'Рынки', term: 'Максимизация прибыли монополии', def: 'Выбор объема выпуска, при котором предельный доход равен предельным издержкам (MR = MC).', exp: 'Цену монополист берет выше MC с кривой рыночного спроса.', distractors: ['Продажа товара по цене средних издержек', 'Наличие множества продавцов с идентичным товаром', 'Свободный вход новых конкурентов в отрасль'] },
-      { topic: 'Макро', term: 'Реальный ВВП', def: 'Объем производства, очищенный от влияния инфляции (в ценах базового года).', exp: 'Отражает реальный физический рост экономики, а не рост ценников.', distractors: ['Учитывает только экспортные сырьевые товары', 'Рассчитывается без учета сферы услуг', 'Всегда ниже номинального при дефляции'] },
-      { topic: 'Провалы рынка', term: 'Негативный внешний эффект', def: 'Издержки производства или потребления, ложащиеся на третьих лиц и не учтенные в цене.', exp: 'Например, загрязнение воздуха заводом.', distractors: ['Госсубсидия на развитие малого бизнеса', 'Снижение ключевой ставки центробанком', 'Рост курса валюты из-за инвестиций'] },
-      { topic: 'Инфляция', term: 'Инфляция спроса', def: 'Рост общего уровня цен, когда совокупный спрос превышает производственные возможности.', exp: 'Возникает при избытке денег в экономике относительно объема товаров.', distractors: ['Рост цен из-за удорожания сырья и энергии', 'Падение цен при снижении спроса', 'Укрепление покупательной способности валюты'] }
+    subject: 'Экономика',
+    title: 'Инфляция и рыночное равновесие',
+    notes: [
+      { heading: '1. Рыночное равновесие', items: ['Равновесная цена (Pe) — цена, при которой объём спроса равен объёму предложения (Qd = Qs).', 'Если цена выше Pe — возникает излишек товара; если ниже Pe — дефицит.'] },
+      { heading: '2. Инфляция и её виды', items: ['Инфляция — устойчивый рост общего уровня цен и падение покупательной способности денег.', 'Инфляция спроса — денег в экономике больше, чем товаров.', 'Инфляция издержек — рост цен на сырьё, логистику и зарплаты заставляет бизнес поднимать цены.'] }
+    ],
+    game1: {
+      title: 'Цепочка возникновения инфляции издержек',
+      desc: 'Расставьте события в причинно-следственном порядке:',
+      steps: [
+        'Резкий рост мировых цен на энергоносители и сырьё',
+        'Увеличение себестоимости производства у компаний',
+        'Сокращение объёма предложения товаров на рынке',
+        'Повышение отпускных цен производителями для сохранения прибыли',
+        'Снижение покупательной способности населения'
+      ]
+    },
+    pairs: [
+      { term: 'Дефицит', def: 'Ситуация на рынке, когда цена установлена ниже равновесной' },
+      { term: 'Инфляция спроса', def: 'Рост цен из-за избытка денежной массы при нехватке товаров' },
+      { term: 'Стагфляция', def: 'Сочетание высокой инфляции с падением производства и безработицей' },
+      { term: 'Равновесие (Qd = Qs)', def: 'Состояние рынка, при котором нет ни дефицита, ни излишка' },
+      { term: 'Дефляция', def: 'Устойчивое снижение общего уровня цен в экономике' }
     ]
   }
 };
 
 let state = {
-  cards: [], mastered: new Set(),
-  bestSprint: +(localStorage.getItem('syn_best') || 0),
-  cardIdx: 0, learnQueue: [], learnErrors: 0, errorTopics: new Set(),
-  spTimer: null, spTime: 60, spScore: 0, spStreak: 0, spPair: null
+  xp: +(localStorage.getItem('syn_xp') || 0),
+  data: null,
+  g1Chosen: [],
+  g1Done: false,
+  g2Done: false,
+  g2Timer: null,
+  g2Time: 0,
+  g2SelTerm: null,
+  g2SelDef: null,
+  g2Matched: 0
 };
 
 $('#api-key').value = localStorage.getItem('syn_key') || '';
 $('#api-key').oninput = e => localStorage.setItem('syn_key', e.target.value.trim());
-$('#best-sprint').textContent = state.bestSprint;
+updateTopMetrics();
+
+function updateTopMetrics() {
+  $('#global-xp').textContent = `${state.xp} XP`;
+  const pct = (state.g1Done ? 50 : 0) + (state.g2Done ? 50 : 0);
+  $('#global-progress').textContent = `${pct}%`;
+}
 
 function toast(msg) {
   const el = $('#toast');
@@ -46,35 +89,37 @@ function toast(msg) {
   el._t = setTimeout(() => el.classList.add('hidden'), 5000);
 }
 
-function updateMastery() {
-  const pct = state.cards.length ? Math.round((state.mastered.size / state.cards.length) * 100) : 0;
-  $('#mastery-pct').textContent = `${pct}%`;
-}
-
-// ---------- PDF / TXT ----------
+// ---------- ЧТЕНИЕ PDF / DOCX / TXT ----------
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 
-async function handleFile(file) {
+async function readUploadedFile(file) {
   if (!file) return;
   try {
     let text = '';
-    if (/\.pdf$/i.test(file.name)) {
-      if (!window.pdfjsLib) throw new Error('pdf.js не загрузился. Проверьте интернет.');
-      $('#file-status').textContent = 'Чтение PDF...';
+    const name = file.name.toLowerCase();
+    $('#file-status').textContent = 'Чтение документа...';
+
+    if (name.endsWith('.pdf')) {
+      if (!window.pdfjsLib) throw new Error('Библиотека PDF.js не загрузилась.');
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       for (let i = 1; i <= pdf.numPages; i++) {
-        const c = await (await pdf.getPage(i)).getTextContent();
-        text += c.items.map(x => x.str).join(' ') + '\n';
+        const page = await (await pdf.getPage(i)).getTextContent();
+        text += page.items.map(item => item.str).join(' ') + '\n';
       }
-    } else if (/\.txt$/i.test(file.name)) {
+    } else if (name.endsWith('.docx')) {
+      if (!window.mammoth) throw new Error('Библиотека Mammoth.js не загрузилась.');
+      const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      text = res.value;
+    } else if (name.endsWith('.txt')) {
       text = await file.text();
     } else {
-      throw new Error('Поддерживаются только .pdf и .txt');
+      throw new Error('Поддерживаются форматы .pdf, .docx и .txt');
     }
+
     text = text.trim();
-    if (text.length < 150) throw new Error('Мало текста в файле (возможно, это скан). Вставьте текст вручную.');
+    if (text.length < 150) throw new Error('В файле слишком мало текста. Вставьте конспект вручную.');
     $('#source-text').value = text;
-    $('#file-status').textContent = `${file.name} (${text.length} симв.)`;
+    $('#file-status').textContent = `Загружен: ${file.name} (${text.length} симв.)`;
   } catch (err) {
     $('#file-status').textContent = '';
     toast(err.message);
@@ -84,277 +129,318 @@ async function handleFile(file) {
 const dz = $('#drop-zone');
 ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
-dz.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+dz.addEventListener('drop', e => readUploadedFile(e.dataTransfer.files[0]));
 $('#btn-pick').onclick = () => $('#file-input').click();
-$('#file-input').onchange = e => handleFile(e.target.files[0]);
+$('#file-input').onchange = e => readUploadedFile(e.target.files[0]);
 
 // ---------- GEMINI API ----------
 const SCHEMA = {
-  type: 'OBJECT', required: ['title', 'cards'],
+  type: 'OBJECT',
+  required: ['subject', 'title', 'notes', 'game1', 'pairs'],
   properties: {
+    subject: { type: 'STRING' },
     title: { type: 'STRING' },
-    cards: {
+    notes: {
       type: 'ARRAY',
       items: {
-        type: 'OBJECT', required: ['topic', 'term', 'def', 'exp', 'distractors'],
-        properties: { topic: { type: 'STRING' }, term: { type: 'STRING' }, def: { type: 'STRING' }, exp: { type: 'STRING' }, distractors: { type: 'ARRAY', items: { type: 'STRING' } } }
+        type: 'OBJECT',
+        required: ['heading', 'items'],
+        properties: { heading: { type: 'STRING' }, items: { type: 'ARRAY', items: { type: 'STRING' } } }
+      }
+    },
+    game1: {
+      type: 'OBJECT',
+      required: ['title', 'desc', 'steps'],
+      properties: { title: { type: 'STRING' }, desc: { type: 'STRING' }, steps: { type: 'ARRAY', items: { type: 'STRING' } } }
+    },
+    pairs: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['term', 'def'],
+        properties: { term: { type: 'STRING' }, def: { type: 'STRING' } }
       }
     }
   }
 };
 
-async function generateFromGemini(text) {
+async function callGemini(text) {
   const key = $('#api-key').value.trim();
-  if (!key) throw new Error('Введите Gemini API Key или запустите готовый модуль ниже.');
-  const prompt = `Ты — преподаватель вуза. Составь по конспекту учебный модуль для подготовки к экзамену: название (title, 3-5 слов) и 8 карточек (cards). Для каждой карточки: topic (подтема 1-3 слова), term (термин или кейс-вопрос), def (точный ответ 1-2 предложения), exp (краткое пояснение), distractors (ровно 3 правдоподобных неверных варианта).\n\nТекст:\n${text.slice(0, 28000)}`;
+  if (!key) throw new Error('Введите Gemini API Key или запустите готовую демо-лекцию ниже.');
+  const prompt = `Ты — опытный методист. Проанализируй текст лекции и верни JSON:
+1. subject: предмет (1-2 слова), title: тема лекции (3-5 слов).
+2. notes: 3-4 компактных раздела для переписывания в бумажную тетрадь (heading и массив коротких чётких тезисов/формул/определений без воды в items).
+3. game1: мини-игра на понимание (title, desc и массив steps из ровно 5 шагов процесса/алгоритма/причинно-следственной цепочки В ПРАВИЛЬНОМ ПОРЯДКЕ).
+4. pairs: массив из ровно 5 пар (term и короткое точное def до 10 слов) для быстрой игры на запоминание.
+
+Текст лекции:\n${text.slice(0, 28000)}`;
+
   let res;
   try {
     res = await fetch(`https://googleapis.com{MODEL}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.4 } })
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 } })
     });
   } catch { throw new Error('Нет связи с Gemini API.'); }
-  if (!res.ok) throw new Error(`Ошибка API (${res.status}). Проверьте ключ или используйте демо-модуль.`);
+  if (!res.ok) throw new Error(`Ошибка API (${res.status}). Проверьте ключ или запустите демо.`);
   const data = await res.json();
   return JSON.parse((data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
 }
-// ---------- ЗАПУСК И ВКЛАДКИ ----------
-function loadModule(title, cards) {
-  state.cards = cards.map((c, id) => ({ ...c, id }));
-  state.mastered.clear();
-  state.cardIdx = 0;
+// ---------- ЗАПУСК РАБОЧЕЙ ЗОНЫ ----------
+function openWorkspace(data) {
+  state.data = data;
+  state.g1Done = false;
+  state.g2Done = false;
+  clearInterval(state.g2Timer);
 
-  $('#deck-title').textContent = title;
-  $('#deck-badge').textContent = `${state.cards.length} карточек`;
-  updateMastery();
+  $('#ws-subject').textContent = data.subject || 'Лекция';
+  $('#ws-title').textContent = data.title || 'Учебный материал';
 
+  // Рендер блока 1: Конспект для тетради
+  const nb = $('#notebook-content');
+  nb.innerHTML = (data.notes || []).map(sec => `
+    <h4>${sec.heading}</h4>
+    <ul>${(sec.items || []).map(item => `<li>${item}</li>`).join('')}</ul>
+  `).join('');
+
+  // Инициализация Стадии 1 (Понимание)
+  initGame1();
+
+  // Сброс Стадии 2 (Зубрежка)
+  $('#game2-timer').textContent = '00.0s';
+  $('#g2-start-overlay').classList.remove('hidden');
+  $('#g2-board').classList.add('hidden');
+  $('#g2-result').classList.add('hidden');
+
+  updateTopMetrics();
   $('#view-setup').classList.add('hidden');
-  $('#view-study').classList.remove('hidden');
-
-  switchTab('cards');
-  renderCard();
-  initLearn();
+  $('#view-workspace').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 $('#btn-generate').onclick = async () => {
   const text = $('#source-text').value.trim();
-  if (text.length < 150) return toast('Вставьте текст лекции минимум на 150 символов или загрузите PDF.');
+  if (text.length < 150) return toast('Вставьте текст лекции (от 150 символов) или загрузите .pdf / .docx');
 
   const btn = $('#btn-generate');
   btn.disabled = true;
-  btn.textContent = 'Генерация...';
+  btn.textContent = 'Нейросеть анализирует конспект...';
   try {
-    const mod = await generateFromGemini(text);
-    if (!mod.cards || mod.cards.length < 2) throw new Error('Не удалось создать карточки.');
-    loadModule(mod.title || 'Учебный модуль', mod.cards);
+    const result = await callGemini(text);
+    openWorkspace(result);
   } catch (err) {
     toast(err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Сформировать модуль';
+    btn.textContent = 'Создать конспект и мини-игры';
   }
 };
 
 document.querySelectorAll('[data-demo]').forEach(btn => {
-  btn.onclick = () => {
-    const mod = DEMOS[btn.dataset.demo];
-    loadModule(mod.title, mod.cards);
-  };
+  btn.onclick = () => openWorkspace(DEMOS[btn.dataset.demo]);
 });
 
-$('#btn-new-deck').onclick = () => {
-  clearInterval(state.spTimer);
-  $('#view-study').classList.add('hidden');
+$('#btn-back').onclick = () => {
+  clearInterval(state.g2Timer);
+  $('#view-workspace').classList.add('hidden');
   $('#view-setup').classList.remove('hidden');
 };
 
-function switchTab(name) {
-  clearInterval(state.spTimer);
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
-  $(`#mode-${name}`).classList.remove('hidden');
+$('#btn-copy-notes').onclick = () => {
+  if (!state.data) return;
+  const plainText = state.data.notes
+    .map(s => `${s.heading}\n` + s.items.map(i => `• ${i}`).join('\n'))
+    .join('\n\n');
+  navigator.clipboard.writeText(plainText);
+  const btn = $('#btn-copy-notes');
+  btn.textContent = 'Скопировано ✓';
+  setTimeout(() => (btn.textContent = 'Копировать'), 2000);
+};
 
-  if (name === 'sprint') {
-    $('#sprint-intro').classList.remove('hidden');
-    $('#sprint-arena').classList.add('hidden');
-    $('#sprint-end').classList.add('hidden');
+// ---------- СТАДИЯ 1: ПОНИМАНИЕ (СБОРКА ЦЕПОЧКИ) ----------
+function initGame1() {
+  const g1 = state.data.game1;
+  state.g1Chosen = [];
+  $('#game1-title').textContent = g1.title || 'Соберите правильную последовательность';
+  $('#game1-desc').textContent = g1.desc || 'Нажимайте на этапы по порядку:';
+  $('#game1-status').textContent = 'Не пройдено';
+  $('#game1-status').classList.remove('done');
+  $('#g1-feedback').classList.add('hidden');
+  renderGame1();
+}
+
+function renderGame1() {
+  const correctSteps = state.data.game1.steps;
+  const slots = $('#g1-selected');
+  const pool = $('#g1-pool');
+
+  slots.innerHTML = state.g1Chosen.length
+    ? state.g1Chosen.map((step, i) => `
+        <div class="seq-slot-item" data-unpick="${i}">
+          <span><strong>${i + 1}.</strong> ${step}</span>
+          <span class="muted">✕</span>
+        </div>`).join('')
+    : '<span class="muted small">Нажимайте на блоки ниже, чтобы выстроить цепочку по порядку...</span>';
+
+  const remaining = correctSteps.filter(s => !state.g1Chosen.includes(s));
+  // Перемешиваем оставшиеся один раз при первом рендере
+  if (!state.g1Shuffled || state.g1Chosen.length === 0) {
+    state.g1Shuffled = [...correctSteps].sort(() => Math.random() - 0.5);
   }
+
+  pool.innerHTML = state.g1Shuffled
+    .filter(s => remaining.includes(s))
+    .map(step => `<button type="button" class="seq-chip" data-pick="${step.replace(/"/g, '&quot;')}">${step}</button>`)
+    .join('');
+
+  pool.querySelectorAll('[data-pick]').forEach(btn => {
+    btn.onclick = () => {
+      state.g1Chosen.push(btn.dataset.pick);
+      renderGame1();
+    };
+  });
+
+  slots.querySelectorAll('[data-unpick]').forEach(el => {
+    el.onclick = () => {
+      state.g1Chosen.splice(+el.dataset.unpick, 1);
+      renderGame1();
+    };
+  });
 }
 
-document.querySelectorAll('.tab').forEach(t => (t.onclick = () => switchTab(t.dataset.tab)));
+$('#g1-reset').onclick = () => {
+  state.g1Chosen = [];
+  $('#g1-feedback').classList.add('hidden');
+  renderGame1();
+};
 
-// ---------- РЕЖИМ 1: КАРТОЧКИ ----------
-function renderCard() {
-  const c = state.cards[state.cardIdx];
-  $('#flashcard').classList.remove('flipped');
-  $('#card-idx').textContent = state.cardIdx + 1;
-  $('#card-total').textContent = state.cards.length;
-  $('#card-topic').textContent = c.topic;
-  $('#fc-q').textContent = c.term;
-  $('#fc-a').textContent = c.def;
-  $('#fc-exp').textContent = c.exp || '';
-  $('#cards-progress').style.width = `${((state.cardIdx + 1) / state.cards.length) * 100}%`;
-}
+$('#g1-check').onclick = () => {
+  const correct = state.data.game1.steps;
+  const fb = $('#g1-feedback');
+  fb.classList.remove('hidden', 'ok', 'err');
 
-$('#flashcard').onclick = () => $('#flashcard').classList.toggle('flipped');
-$('#fc-flip').onclick = () => $('#flashcard').classList.toggle('flipped');
-$('#fc-prev').onclick = () => { state.cardIdx = (state.cardIdx - 1 + state.cards.length) % state.cards.length; renderCard(); };
-$('#fc-next').onclick = () => { state.cardIdx = (state.cardIdx + 1) % state.cards.length; renderCard(); };
-
-// ---------- РЕЖИМ 2: ЗАЧЕТ (ДО 100%) ----------
-function initLearn() {
-  state.learnQueue = [...state.cards];
-  state.learnErrors = 0;
-  state.errorTopics.clear();
-  $('#learn-box').classList.remove('hidden');
-  $('#learn-summary').classList.add('hidden');
-  renderLearn();
-}
-
-function renderLearn() {
-  $('#learn-left').textContent = state.learnQueue.length;
-  $('#learn-errors').textContent = state.learnErrors;
-
-  if (!state.learnQueue.length) {
-    $('#learn-box').classList.add('hidden');
-    $('#learn-summary').classList.remove('hidden');
-    $('#learn-summary-text').textContent = `Все ${state.cards.length} карточек закрыты. Ошибок в сессии: ${state.learnErrors}.`;
-    const hasGaps = state.errorTopics.size > 0;
-    $('#gaps-block').classList.toggle('hidden', !hasGaps);
-    if (hasGaps) $('#gaps-list').innerHTML = [...state.errorTopics].map(t => `<li>${t}</li>`).join('');
+  if (state.g1Chosen.length < correct.length) {
+    fb.classList.add('err');
+    fb.textContent = `Выбрано ${state.g1Chosen.length} из ${correct.length} шагов. Выставьте всю цепочку.`;
     return;
   }
 
-  const c = state.learnQueue[0];
-  $('#learn-topic').textContent = c.topic;
-  $('#learn-q').textContent = c.term;
-  $('#learn-feedback').classList.add('hidden');
-  $('#learn-next').classList.add('hidden');
+  const isAllRight = correct.every((val, idx) => val === state.g1Chosen[idx]);
+  if (isAllRight) {
+    fb.classList.add('ok');
+    fb.textContent = 'Отлично! Логика процесса выстроена абсолютно верно (+100 XP).';
+    $('#game1-status').textContent = 'Пройдено ✓';
+    $('#game1-status').classList.add('done');
+    if (!state.g1Done) {
+      state.g1Done = true;
+      state.xp += 100;
+      localStorage.setItem('syn_xp', state.xp);
+      updateTopMetrics();
+    }
+  } else {
+    fb.classList.add('err');
+    const firstWrong = correct.findIndex((val, idx) => val !== state.g1Chosen[idx]);
+    fb.textContent = `Ошибка начиная с шага №${firstWrong + 1}. Перепроверьте логику по конспекту выше.`;
+  }
+};
 
-  const opts = [c.def, ...(c.distractors || []).slice(0, 3)].sort(() => Math.random() - 0.5);
-  const box = $('#learn-options');
-  box.innerHTML = '';
+// ---------- СТАДИЯ 2: ЗУБРЕЖКА (МАТЧ-БЛИЦ НА ВРЕМЯ) ----------
+$('#g2-start').onclick = () => {
+  clearInterval(state.g2Timer);
+  state.g2Time = 0;
+  state.g2SelTerm = null;
+  state.g2SelDef = null;
+  state.g2Matched = 0;
 
-  opts.forEach(txt => {
+  $('#g2-start-overlay').classList.add('hidden');
+  $('#g2-result').classList.add('hidden');
+  $('#g2-board').classList.remove('hidden');
+
+  const pairs = state.data.pairs;
+  const terms = [...pairs].sort(() => Math.random() - 0.5);
+  const defs = [...pairs].sort(() => Math.random() - 0.5);
+
+  const termsCol = $('#g2-terms');
+  const defsCol = $('#g2-defs');
+  termsCol.innerHTML = '';
+  defsCol.innerHTML = '';
+
+  terms.forEach(p => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'opt-btn';
-    b.textContent = txt;
-    b.onclick = () => checkLearn(txt === c.def, b, c);
-    box.appendChild(b);
-  });
-}
-
-function checkLearn(ok, btn, c) {
-  document.querySelectorAll('#learn-options .opt-btn').forEach(b => {
-    b.disabled = true;
-    if (b.textContent === c.def) b.classList.add('correct');
+    b.className = 'm-tile';
+    b.textContent = p.term;
+    b.dataset.key = p.term;
+    b.onclick = () => selectTile('term', b);
+    termsCol.appendChild(b);
   });
 
-  const fb = $('#learn-feedback');
-  fb.classList.remove('hidden');
+  defs.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'm-tile';
+    b.textContent = p.def;
+    b.dataset.key = p.term;
+    b.onclick = () => selectTile('def', b);
+    defsCol.appendChild(b);
+  });
 
-  if (ok) {
-    btn.classList.add('correct');
-    state.learnQueue.shift();
-    state.mastered.add(c.id);
-    updateMastery();
-    fb.textContent = `Верно. ${c.exp || ''}`;
-  } else {
-    btn.classList.add('wrong');
-    state.learnErrors++;
-    state.errorTopics.add(c.topic);
-    state.learnQueue.push(state.learnQueue.shift());
-    fb.textContent = `Ошибка — карточка возвращена в очередь. ${c.exp || ''}`;
-  }
-
-  $('#learn-left').textContent = state.learnQueue.length;
-  $('#learn-errors').textContent = state.learnErrors;
-  $('#learn-next').classList.remove('hidden');
-}
-
-$('#learn-next').onclick = renderLearn;
-$('#learn-restart').onclick = initLearn;
-
-// ---------- РЕЖИМ 3: СПРИНТ 60 СЕК ----------
-function startSprint() {
-  clearInterval(state.spTimer);
-  state.spTime = 60.0;
-  state.spScore = 0;
-  state.spStreak = 0;
-
-  $('#sprint-intro').classList.add('hidden');
-  $('#sprint-end').classList.add('hidden');
-  $('#sprint-arena').classList.remove('hidden');
-  nextPair();
-
-  state.spTimer = setInterval(() => {
-    state.spTime = Math.max(0, state.spTime - 0.1);
-    $('#sp-time').textContent = `${state.spTime.toFixed(1)}s`;
-    if (state.spTime <= 0) endSprint();
+  state.g2Timer = setInterval(() => {
+    state.g2Time += 0.1;
+    $('#game2-timer').textContent = `${state.g2Time.toFixed(1)}s`;
   }, 100);
-}
+};
 
-function nextPair() {
-  const c = state.cards[Math.floor(Math.random() * state.cards.length)];
-  const isMatch = Math.random() > 0.45;
-  let def = c.def;
+function selectTile(type, el) {
+  if (el.classList.contains('matched')) return;
 
-  if (!isMatch) {
-    const others = state.cards.filter(x => x.id !== c.id);
-    def = others.length ? others[Math.floor(Math.random() * others.length)].def : c.distractors[0];
-  }
-
-  state.spPair = { isMatch };
-  $('#sp-term').textContent = c.term;
-  $('#sp-def').textContent = def;
-  $('#sp-score').textContent = state.spScore;
-  $('#sp-mult').textContent = `x${Math.min(4, 1 + Math.floor(state.spStreak / 3))}`;
-}
-
-function ansSprint(saysTrue) {
-  if (!state.spPair || state.spTime <= 0) return;
-  if (saysTrue === state.spPair.isMatch) {
-    state.spStreak++;
-    state.spScore += 100 * Math.min(4, 1 + Math.floor(state.spStreak / 3));
+  if (type === 'term') {
+    document.querySelectorAll('#g2-terms .m-tile').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    state.g2SelTerm = el;
   } else {
-    state.spStreak = 0;
-    state.spTime = Math.max(0, state.spTime - 2.0);
+    document.querySelectorAll('#g2-defs .m-tile').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    state.g2SelDef = el;
   }
-  nextPair();
+
+  if (state.g2SelTerm && state.g2SelDef) {
+    const tEl = state.g2SelTerm;
+    const dEl = state.g2SelDef;
+    state.g2SelTerm = null;
+    state.g2SelDef = null;
+
+    if (tEl.dataset.key === dEl.dataset.key) {
+      tEl.classList.remove('selected');
+      dEl.classList.remove('selected');
+      tEl.classList.add('matched');
+      dEl.classList.add('matched');
+      state.g2Matched++;
+
+      if (state.g2Matched === state.data.pairs.length) {
+        clearInterval(state.g2Timer);
+        const res = $('#g2-result');
+        res.classList.remove('hidden', 'err');
+        res.classList.add('ok');
+        res.textContent = `Все термины закреплены за ${state.g2Time.toFixed(1)} сек! (+150 XP)`;
+        $('#g2-start-overlay').classList.remove('hidden');
+        $('#g2-start').textContent = 'Пройти блиц ещё раз';
+
+        if (!state.g2Done) {
+          state.g2Done = true;
+          state.xp += 150;
+          localStorage.setItem('syn_xp', state.xp);
+          updateTopMetrics();
+        }
+      }
+    } else {
+      tEl.classList.add('wrong');
+      dEl.classList.add('wrong');
+      setTimeout(() => {
+        tEl.classList.remove('selected', 'wrong');
+        dEl.classList.remove('selected', 'wrong');
+      }, 450);
+    }
+  }
 }
-
-function endSprint() {
-  clearInterval(state.spTimer);
-  $('#sprint-arena').classList.add('hidden');
-  $('#sprint-end').classList.remove('hidden');
-
-  if (state.spScore > state.bestSprint) {
-    state.bestSprint = state.spScore;
-    localStorage.setItem('syn_best', state.bestSprint);
-    $('#best-sprint').textContent = state.bestSprint;
-  }
-
-  $('#sp-final-score').textContent = `${state.spScore} очков`;
-  $('#sp-final-meta').textContent = `Лучший результат: ${state.bestSprint} очков`;
-}
-
-$('#sprint-start').onclick = startSprint;
-$('#sprint-again').onclick = startSprint;
-$('#sp-true').onclick = () => ansSprint(true);
-$('#sp-false').onclick = () => ansSprint(false);
-
-// Горячие клавиши
-document.addEventListener('keydown', e => {
-  if ($('#view-study').classList.contains('hidden')) return;
-  if (!$('#mode-cards').classList.contains('hidden')) {
-    if (e.code === 'Space') { e.preventDefault(); $('#flashcard').classList.toggle('flipped'); }
-    if (e.code === 'ArrowRight') $('#fc-next').click();
-    if (e.code === 'ArrowLeft') $('#fc-prev').click();
-  }
-  if (!$('#mode-sprint').classList.contains('hidden') && !$('#sprint-arena').classList.contains('hidden')) {
-    if (e.code === 'ArrowLeft') ansSprint(true);
-    if (e.code === 'ArrowRight') ansSprint(false);
-  }
-});
