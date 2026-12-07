@@ -90,7 +90,9 @@ function toast(msg) {
 }
 
 // ---------- ЧТЕНИЕ PDF / DOCX / TXT ----------
-if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+}
 
 async function readUploadedFile(file) {
   if (!file) return;
@@ -180,9 +182,18 @@ async function callGemini(text) {
     res = await fetch(`https://googleapis.com{MODEL}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 } })
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: SCHEMA,
+          temperature: 0.3
+        }
+      })
     });
-  } catch { throw new Error('Нет связи с Gemini API.'); }
+  } catch {
+    throw new Error('Нет связи с Gemini API.');
+  }
   if (!res.ok) throw new Error(`Ошибка API (${res.status}). Проверьте ключ или запустите демо.`);
   const data = await res.json();
   return JSON.parse((data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
@@ -197,17 +208,15 @@ function openWorkspace(data) {
   $('#ws-subject').textContent = data.subject || 'Лекция';
   $('#ws-title').textContent = data.title || 'Учебный материал';
 
-  // Рендер блока 1: Конспект для тетради
+  // Блок 1: Конспект для тетради
   const nb = $('#notebook-content');
   nb.innerHTML = (data.notes || []).map(sec => `
     <h4>${sec.heading}</h4>
     <ul>${(sec.items || []).map(item => `<li>${item}</li>`).join('')}</ul>
   `).join('');
 
-  // Инициализация Стадии 1 (Понимание)
   initGame1();
 
-  // Сброс Стадии 2 (Зубрежка)
   $('#game2-timer').textContent = '00.0s';
   $('#g2-start-overlay').classList.remove('hidden');
   $('#g2-board').classList.add('hidden');
@@ -284,7 +293,6 @@ function renderGame1() {
     : '<span class="muted small">Нажимайте на блоки ниже, чтобы выстроить цепочку по порядку...</span>';
 
   const remaining = correctSteps.filter(s => !state.g1Chosen.includes(s));
-  // Перемешиваем оставшиеся один раз при первом рендере
   if (!state.g1Shuffled || state.g1Chosen.length === 0) {
     state.g1Shuffled = [...correctSteps].sort(() => Math.random() - 0.5);
   }
