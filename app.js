@@ -195,13 +195,13 @@ async function callGemini(text) {
 
 Текст лекции:\n${text.slice(0, 28000)}`;
 
-  const API_ENDPOINT = 'https://' + 'https://googleapis.com' + '/v1beta/models/' + MODEL + ':generateContent';
+  const API_ENDPOINT = 'https://' + 'https://googleapis.com' + '/v1beta/models/' + MODEL + ':generateContent?key=' + encodeURIComponent(key);
 
   let res;
   try {
     res = await fetch(API_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
