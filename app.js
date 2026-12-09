@@ -1,156 +1,133 @@
-'use strict';
-const $ = s => document.querySelector(s);
-
-const DEMOS = {
-  db: {
-    subject: 'Базы данных',
-    title: 'Транзакции и свойства ACID',
-    notes: [
-      { heading: '1. Что такое транзакция', items: ['Транзакция — группа операций с БД, выполняемая как единое целое: либо успешно целиком (COMMIT), либо полностью отменяется (ROLLBACK).'] },
-      { heading: '2. Четыре свойства ACID (записать обязательно)', items: ['Atomicity (Атомарность) — принцип «всё или ничего».', 'Consistency (Согласованность) — БД переходит из одного валидного состояния в другое.', 'Isolation (Изолированность) — параллельные транзакции не мешают друг другу.', 'Durability (Долговечность) — после COMMIT данные сохраняются даже при сбое питания.'] },
-      { heading: '3. Индексы и ключи', items: ['Primary Key — уникальный идентификатор строки в таблице.', 'Индекс (B-Tree) — ускоряет поиск (SELECT), но замедляет запись (INSERT/UPDATE).'] }
-    ],
-    cards: [
-      { term: 'Atomicity', def: 'Принцип «всё или ничего» при выполнении транзакции' },
-      { term: 'Durability', def: 'Гарантия сохранности данных после сбоя питания' },
-      { term: 'ROLLBACK', def: 'Полный откат всех незафиксированных изменений в БД' },
-      { term: 'Primary Key', def: 'Уникальный ключ, однозначно определяющий запись' },
-      { term: 'Индекс SQL', def: 'Структура B-Tree, ускоряющая поиск по таблице' }
-    ]
-  },
-  econ: {
-    subject: 'Экономика',
-    title: 'Инфляция и рыночное равновесие',
-    notes: [
-      { heading: '1. Рыночное равновесие', items: ['Равновесная цена (Pe) — цена, при которой спрос равен предложению (Qd = Qs).', 'Цена выше Pe создаёт излишек товара; ниже Pe — дефицит.'] },
-      { heading: '2. Инфляция и её виды', items: ['Инфляция — устойчивый рост общего уровня цен и снижение покупательной способности денег.', 'Инфляция спроса — избыток денег при нехватке товаров.', 'Инфляция издержек — рост цен из-за удорожания сырья и зарплат.'] }
-    ],
-    cards: [
-      { term: 'Дефицит', def: 'Нехватка товара, когда цена ниже равновесной' },
-      { term: 'Инфляция спроса', def: 'Рост цен из-за избытка денег при нехватке товаров' },
-      { term: 'Стагфляция', def: 'Высокая инфляция на фоне падения производства' },
-      { term: 'Реальный ВВП', def: 'Объём производства, очищенный от инфляции' },
-      { term: 'Дефляция', def: 'Устойчивое снижение общего уровня цен' }
-    ]
-  }
-};
-
-let state = {
-  xp: +(localStorage.getItem('syn_xp') || 0),
-  data: null,
-  cardIdx: 0
-};
-
-$('#global-xp').textContent = `${state.xp} XP`;
-
-function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.add('hidden'), 5000);
-}
-
-// ---------- АВТОЗАГРУЗКА ПАРСЕРОВ PDF И DOCX ----------
-function loadScript(url) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = url;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
-}
-
-const PDF_LIB = 'https://' + 'unpkg.com' + '/pdfjs-dist@3.11.174/build/pdf.min.js';
-const PDF_WRK = 'https://' + 'unpkg.com' + '/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-const DOCX_LIB = 'https://' + 'unpkg.com' + '/mammoth@1.6.0/mammoth.browser.min.js';
-
-async function ensureParsers() {
-  if (!window.pdfjsLib) await loadScript(PDF_LIB);
-  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WRK;
-  if (!window.mammoth) await loadScript(DOCX_LIB);
-}
-
-async function readUploadedFile(file) {
-  if (!file) return;
-  try {
-    let text = '';
-    const name = file.name.toLowerCase();
-    $('#file-status').textContent = 'Чтение документа...';
-
-    if (name.endsWith('.pdf')) {
-      await ensureParsers();
-      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await (await pdf.getPage(i)).getTextContent();
-        text += page.items.map(item => item.str).join(' ') + '\n';
-      }
-    } else if (name.endsWith('.docx')) {
-      await ensureParsers();
-      const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-      text = res.value;
-    } else if (name.endsWith('.txt')) {
-      text = await file.text();
-    } else {
-      throw new Error('Поддерживаются форматы .pdf, .docx и .txt');
-    }
-
-    text = text.trim();
-    if (text.length < 150) throw new Error('В файле слишком мало текста. Вставьте конспект вручную.');
-    $('#source-text').value = text;
-    $('#file-status').textContent = `Загружен: ${file.name} (${text.length} симв.)`;
-  } catch (err) {
-    $('#file-status').textContent = '';
-    toast(err.message);
-  }
-}
-
-const dz = $('#drop-zone');
-['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
-['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
-dz.addEventListener('drop', e => readUploadedFile(e.dataTransfer.files[0]));
-$('#btn-pick').onclick = () => $('#file-input').click();
-$('#file-input').onchange = e => readUploadedFile(e.target.files[0]);
-
-// ---------- АВТОНОМНЫЙ АНАЛИЗАТОР КОНСПЕКТА ----------
+// ---------- УМНЫЙ ПАРСЕР ЛЮБОГО КОНСПЕКТА (ТИРЕ, ДВОЕТОЧИЯ, СПИСКИ, «ЭТО») ----------
 function buildStudyModule(text) {
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = text.replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+  const title = (lines[0] || 'Учебный конспект').replace(/^#+\s*/, '').slice(0, 55);
+
   const sentences = clean
+    .replace(/\n+/g, ' ')
     .split(/(?<=[.!?])\s+/)
     .map(s => s.trim())
-    .filter(s => s.length > 20 && s.length < 240);
-
-  const firstLine = text.split('\n').map(l => l.trim()).find(l => l.length > 4) || 'Учебная лекция';
-  const title = firstLine.slice(0, 52);
+    .filter(s => s.length >= 25 && s.length <= 240);
 
   const cards = [];
-  const defRegex = /([А-ЯA-Z0-9][а-яa-zА-ЯA-Z0-9\s()/-]{2,34})\s+[—–-]\s+([^.!?]{12,95}[.!?])/g;
-  let match;
-  while ((match = defRegex.exec(clean)) !== null && cards.length < 6) {
-    const term = match[1].trim();
-    const def = match[2].trim();
-    if (!cards.some(c => c.term.toLowerCase() === term.toLowerCase())) {
-      cards.push({ term, def });
+  const usedTerms = new Set();
+
+  const addCard = (rawTerm, rawDef) => {
+    const term = rawTerm.replace(/^[\d.)•\-*\s]+/, '').replace(/[:—–-]+$/, '').trim();
+    const def = rawDef.replace(/^[:—–-\s]+/, '').trim();
+    if (term.length >= 2 && term.length <= 42 && def.length >= 12 && !usedTerms.has(term.toLowerCase())) {
+      usedTerms.add(term.toLowerCase());
+      cards.push({ term, def: def.slice(0, 105) + (def.length > 105 ? '...' : '') });
     }
+  };
+
+  // 1. Ищем паттерны "Термин — определение" или "Термин: определение"
+  const pattern = /(?:^|[.!?]\s+|\n)([А-ЯA-ZЁ0-9][а-яa-zёА-ЯA-ZЁ0-9\s()«»"/-]{2,38})\s*(?:[—–-]|\s+это\s+|:)\s+([^.!?\n]{14,120}[.!?]?)/g;
+  let m;
+  while ((m = pattern.exec(clean)) !== null && cards.length < 6) {
+    addCard(m[1], m[2]);
   }
 
-  let idx = 0;
-  while (cards.length < 5 && idx < sentences.length) {
-    const s = sentences[idx++];
-    const words = s.split(' ').filter(w => w.length > 4);
-    const keyWord = (words[0] || `Тезис ${cards.length + 1}`).replace(/[^а-яА-Яa-zA-Z0-9-]/g, '');
-    if (keyWord.length > 2 && !cards.some(c => c.term === keyWord)) {
-      cards.push({ term: keyWord, def: s.slice(0, 85) + (s.length > 85 ? '...' : '') });
-    }
+  // 2. Если не хватило до 5 карточек — берём самые информативные предложения по ключевым словам
+  const keywords = ['является', 'позволяет', 'используется', 'означает', 'состоит', 'принцип', 'метод', 'функция', 'закон'];
+  const ranked = [...sentences].sort((a, b) => {
+    const scoreA = keywords.reduce((acc, k) => acc + (a.toLowerCase().includes(k) ? 1 : 0), 0);
+    const scoreB = keywords.reduce((acc, k) => acc + (b.toLowerCase().includes(k) ? 1 : 0), 0);
+    return scoreB - scoreA;
+  });
+
+  for (const s of ranked) {
+    if (cards.length >= 5) break;
+    const words = s.split(' ');
+    const head = words.slice(0, Math.min(3, words.length)).join(' ').replace(/[,:;]$/, '');
+    const rest = words.slice(Math.min(3, words.length)).join(' ');
+    if (rest.length >= 15) addCard(head, rest);
+  }
+
+  // Резерв на случай очень короткого текста
+  while (cards.length < 4 && sentences.length > 0) {
+    const s = sentences[cards.length % sentences.length];
+    addCard(`Тезис №${cards.length + 1}`, s);
   }
 
   const notes = [
-    { heading: '1. Основные термины (записать в тетрадь)', items: cards.slice(0, 4).map(c => `${c.term} — ${c.def}`) },
-    { heading: '2. Ключевые положения лекции', items: sentences.slice(0, 4) }
+    {
+      heading: '1. Ключевые термины и определения (в тетрадь)',
+      items: cards.slice(0, 4).map(c => `${c.term} — ${c.def}`)
+    },
+    {
+      heading: '2. Главные тезисы темы',
+      items: sentences.slice(0, 4)
+    }
   ];
 
-  return { subject: 'Конспект документа', title, notes, cards };
+  return { subject: 'Учебный модуль', title, notes, cards: cards.slice(0, 6) };
+}
+// ---------- УМНЫЙ ПАРСЕР ЛЮБОГО КОНСПЕКТА ----------
+function buildStudyModule(text) {
+  const clean = text.replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+  const title = (lines[0] || 'Учебный конспект').replace(/^#+\s*/, '').slice(0, 55);
+
+  const sentences = clean
+    .replace(/\n+/g, ' ')
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 25 && s.length <= 240);
+
+  const cards = [];
+  const usedTerms = new Set();
+
+  const addCard = (rawTerm, rawDef) => {
+    const term = rawTerm.replace(/^[\d.)•\-*\s]+/, '').replace(/[:—–-]+$/, '').trim();
+    const def = rawDef.replace(/^[:—–-\s]+/, '').trim();
+    if (term.length >= 2 && term.length <= 42 && def.length >= 12 && !usedTerms.has(term.toLowerCase())) {
+      usedTerms.add(term.toLowerCase());
+      cards.push({ term, def: def.slice(0, 105) + (def.length > 105 ? '...' : '') });
+    }
+  };
+
+  // 1. Паттерны "Термин — определение", "Термин: определение", "Термин это ..."
+  const pattern = /(?:^|[.!?]\s+|\n)([А-ЯA-ZЁ0-9][а-яa-zёА-ЯA-ZЁ0-9\s()«»"/-]{2,38})\s*(?:[—–-]|\s+это\s+|:)\s+([^.!?\n]{14,120}[.!?]?)/g;
+  let m;
+  while ((m = pattern.exec(clean)) !== null && cards.length < 6) {
+    addCard(m[1], m[2]);
+  }
+
+  // 2. Ключевые предложения по смысловым маркерам
+  const keywords = ['является', 'позволяет', 'используется', 'означает', 'состоит', 'принцип', 'метод', 'функция', 'закон'];
+  const ranked = [...sentences].sort((a, b) => {
+    const scoreA = keywords.reduce((acc, k) => acc + (a.toLowerCase().includes(k) ? 1 : 0), 0);
+    const scoreB = keywords.reduce((acc, k) => acc + (b.toLowerCase().includes(k) ? 1 : 0), 0);
+    return scoreB - scoreA;
+  });
+
+  for (const s of ranked) {
+    if (cards.length >= 5) break;
+    const words = s.split(' ');
+    const head = words.slice(0, Math.min(3, words.length)).join(' ').replace(/[,:;]$/, '');
+    const rest = words.slice(Math.min(3, words.length)).join(' ');
+    if (rest.length >= 15) addCard(head, rest);
+  }
+
+  while (cards.length < 4 && sentences.length > 0) {
+    const s = sentences[cards.length % sentences.length];
+    addCard(`Тезис №${cards.length + 1}`, s);
+  }
+
+  const notes = [
+    {
+      heading: '1. Ключевые термины и определения (в тетрадь)',
+      items: cards.slice(0, 4).map(c => `${c.term} — ${c.def}`)
+    },
+    {
+      heading: '2. Главные тезисы темы',
+      items: sentences.slice(0, 4)
+    }
+  ];
+
+  return { subject: 'Учебный модуль', title, notes, cards: cards.slice(0, 6) };
 }
 
 // ---------- ОТКРЫТИЕ РАБОЧЕЙ ЗОНЫ И 3D-КАРТОЧЕК ----------
@@ -262,7 +239,6 @@ function spawnWave() {
   $('#arc-wave').textContent = `Волна ${arc.wave + 1}/${cards.length}`;
   $('#arc-question').textContent = `Что означает: «${current.term}»?`;
 
-  // Берём правильный ответ + 2 неверных из других карточек
   const wrongPool = cards.filter((_, i) => i !== arc.wave).map(c => c.def);
   while (wrongPool.length < 2) wrongPool.push('Неверное утверждение из другой темы');
   const shuffledWrong = wrongPool.sort(() => Math.random() - 0.5).slice(0, 2);
@@ -291,9 +267,11 @@ function fireLaser() {
   if (!arc.running || now - arc.lastShot < 260) return;
   arc.lastShot = now;
   arc.bullets.push({ x: arc.shipX, y: 365, r: 4 });
+  playTone(620, 'square', 0.12, 180);
 }
 
 function spawnExplosion(x, y, color) {
+  playTone(160, 'sawtooth', 0.25, 40);
   for (let i = 0; i < 22; i++) {
     arc.particles.push({
       x, y,
@@ -324,11 +302,9 @@ function wrapText(text, x, y, maxWidth, lineHeight) {
 }
 
 function drawFrame() {
-  // Фон космоса
   ctx.fillStyle = '#05070c';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Звёзды
   ctx.fillStyle = '#475569';
   arc.stars.forEach(st => {
     ctx.fillRect(st.x, st.y, st.s, st.s);
@@ -338,7 +314,6 @@ function drawFrame() {
     }
   });
 
-  // Корабль игрока (пиксельный истребитель 90-х)
   const sx = arc.shipX;
   const sy = 385;
   ctx.fillStyle = '#38bdf8';
@@ -350,40 +325,33 @@ function drawFrame() {
   ctx.closePath();
   ctx.fill();
 
-  // Пламя двигателя
   ctx.fillStyle = '#f59e0b';
   ctx.fillRect(sx - 4, sy + 10, 8, 6 + Math.random() * 6);
 
-  // Лазеры
   ctx.fillStyle = '#22d3ee';
   arc.bullets.forEach(b => {
     ctx.fillRect(b.x - 2, b.y - 10, 4, 14);
   });
 
-  // Монстры-блоки с ответами
   arc.monsters.forEach(m => {
-    // Корпус монстра
     ctx.fillStyle = '#111827';
     ctx.strokeStyle = m.color;
     ctx.lineWidth = 2;
     ctx.fillRect(m.x, m.y, m.w, m.h);
     ctx.strokeRect(m.x, m.y, m.w, m.h);
 
-    // Пиксельные «рожки» и глаза сверху блока
     ctx.fillStyle = m.color;
     ctx.fillRect(m.x + 14, m.y - 6, 12, 6);
     ctx.fillRect(m.x + m.w - 26, m.y - 6, 12, 6);
     ctx.fillRect(m.x + m.w / 2 - 14, m.y + 6, 6, 6);
     ctx.fillRect(m.x + m.w / 2 + 8, m.y + 6, 6, 6);
 
-    // Текст ответа внутри монстра
     ctx.fillStyle = '#f8fafc';
     ctx.font = '600 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
     wrapText(m.text, m.x + m.w / 2, m.y + 26, m.w - 16, 15);
   });
 
-  // Частицы взрывов
   arc.particles.forEach(p => {
     ctx.fillStyle = p.color;
     ctx.fillRect(p.x, p.y, 4, 4);
@@ -413,7 +381,6 @@ function gameLoop() {
       hitBottom = true;
     }
 
-    // Проверка попадания лазера
     for (let j = arc.bullets.length - 1; j >= 0; j--) {
       const b = arc.bullets[j];
       if (b.x > m.x && b.x < m.x + m.w && b.y > m.y && b.y < m.y + m.h) {
@@ -502,3 +469,22 @@ $('#mob-left').onpointerup = () => (arc.keys.left = false);
 $('#mob-right').onpointerdown = () => (arc.keys.right = true);
 $('#mob-right').onpointerup = () => (arc.keys.right = false);
 $('#mob-fire').onclick = () => fireLaser();
+
+// ---------- 8-BIT ЗВУКИ (WEB AUDIO API) ----------
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, slideTo = null) {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {}
+}
