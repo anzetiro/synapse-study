@@ -89,10 +89,25 @@ function toast(msg) {
   el._t = setTimeout(() => el.classList.add('hidden'), 5000);
 }
 
-// ---------- ЧТЕНИЕ PDF / DOCX / TXT (защищённая ссылка) ----------
-const WORKER_URL = 'https://' + 'cdn.jsdelivr.net' + '/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+// ---------- АВТОЗАГРУЗКА БИБЛИОТЕК PDF.JS И MAMMOTH.JS ----------
+function loadScript(url) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+const PDF_LIB_URL = 'https://' + 'unpkg.com' + '/pdfjs-dist@3.11.174/build/pdf.min.js';
+const WORKER_URL = 'https://' + 'unpkg.com' + '/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const DOCX_LIB_URL = 'https://' + 'unpkg.com' + '/mammoth@1.6.0/mammoth.browser.min.js';
+
+async function ensureParsers() {
+  if (!window.pdfjsLib) await loadScript(PDF_LIB_URL);
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+  if (!window.mammoth) await loadScript(DOCX_LIB_URL);
 }
 
 async function readUploadedFile(file) {
@@ -103,14 +118,16 @@ async function readUploadedFile(file) {
     $('#file-status').textContent = 'Чтение документа...';
 
     if (name.endsWith('.pdf')) {
-      if (!window.pdfjsLib) throw new Error('Библиотека PDF.js не загрузилась.');
+      await ensureParsers();
+      if (!window.pdfjsLib) throw new Error('Не удалось загрузить PDF-парсер. Проверьте интернет.');
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await (await pdf.getPage(i)).getTextContent();
         text += page.items.map(item => item.str).join(' ') + '\n';
       }
     } else if (name.endsWith('.docx')) {
-      if (!window.mammoth) throw new Error('Библиотека Mammoth.js не загрузилась.');
+      await ensureParsers();
+      if (!window.mammoth) throw new Error('Не удалось загрузить DOCX-парсер. Проверьте интернет.');
       const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
       text = res.value;
     } else if (name.endsWith('.txt')) {
@@ -136,7 +153,7 @@ dz.addEventListener('drop', e => readUploadedFile(e.dataTransfer.files[0]));
 $('#btn-pick').onclick = () => $('#file-input').click();
 $('#file-input').onchange = e => readUploadedFile(e.target.files[0]);
 
-// ---------- GEMINI API (защищённый URL) ----------
+// ---------- GEMINI API ----------
 const SCHEMA = {
   type: 'OBJECT',
   required: ['subject', 'title', 'notes', 'game1', 'pairs'],
