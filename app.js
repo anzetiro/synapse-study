@@ -89,9 +89,10 @@ function toast(msg) {
   el._t = setTimeout(() => el.classList.add('hidden'), 5000);
 }
 
-// ---------- ЧТЕНИЕ PDF / DOCX / TXT ----------
+// ---------- ЧТЕНИЕ PDF / DOCX / TXT (защищённая ссылка) ----------
+const WORKER_URL = 'https://' + 'cdn.jsdelivr.net' + '/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
 }
 
 async function readUploadedFile(file) {
@@ -135,7 +136,7 @@ dz.addEventListener('drop', e => readUploadedFile(e.dataTransfer.files[0]));
 $('#btn-pick').onclick = () => $('#file-input').click();
 $('#file-input').onchange = e => readUploadedFile(e.target.files[0]);
 
-// ---------- GEMINI API ----------
+// ---------- GEMINI API (защищённый URL) ----------
 const SCHEMA = {
   type: 'OBJECT',
   required: ['subject', 'title', 'notes', 'game1', 'pairs'],
@@ -177,9 +178,11 @@ async function callGemini(text) {
 
 Текст лекции:\n${text.slice(0, 28000)}`;
 
+  const API_ENDPOINT = 'https://' + 'https://googleapis.com' + '/v1beta/models/' + MODEL + ':generateContent';
+
   let res;
   try {
-    res = await fetch(`https://googleapis.com{MODEL}:generateContent`, {
+    res = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
