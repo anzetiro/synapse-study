@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synapse Study — Конспект в тетрадь и ИИ-тренажер</title>
+  <title>Synapse Arcade — Конспект, 3D-карточки и 8-bit Баттл</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">SYNAPSE<span>.STUDY</span></div>
+    <div class="brand">SYNAPSE<span>.ARCADE</span></div>
     <div class="metrics">
-      <span>Прогресс: <strong id="global-progress">0%</strong></span>
       <span>Очки: <strong id="global-xp">0 XP</strong></span>
+      <span>Жизни: <strong id="global-lives">❤️❤️❤️</strong></span>
     </div>
   </header>
 
   <main class="container">
+    <!-- ЭКРАН 1: ЗАГРУЗКА PDF / DOCX -->
     <section id="view-setup">
-      <h1>Конспект в тетрадь + ИИ мини-игры</h1>
-      <p class="muted">Загрузите лекцию (.pdf или .docx) — нейросеть сделает краткую выжимку для переписывания в тетрадь и создаст две мини-игры для запоминания.</p>
+      <h1>Конспект в тетрадь + 3D-карточки и Ретро-шутер</h1>
+      <p class="muted">Загрузите лекцию (.pdf или .docx) — система выжмет конспект для тетради, сделает 3D-карточки и запустит аркаду 90-х по вашим терминам.</p>
 
       <div id="drop-zone" class="drop-zone" tabindex="0">
         <p>Перетащите <strong>.pdf</strong> или <strong>.docx</strong> сюда или <button type="button" id="btn-pick" class="btn-link">выберите файл</button></p>
@@ -30,22 +29,18 @@
 
       <textarea id="source-text" placeholder="Или вставьте текст лекции вручную (от 150 символов)..."></textarea>
 
-      <div class="row">
-        <input type="password" id="api-key" placeholder="Gemini API Key (сохраняется в браузере)" />
-        <a href="https://google.com" target="_blank" rel="noopener">Получить ключ</a>
-      </div>
-
-      <button type="button" id="btn-generate" class="btn primary full">Создать конспект и мини-игры</button>
+      <button type="button" id="btn-generate" class="btn primary full">Создать конспект и запустить игру</button>
 
       <div class="demo-bar">
-        <span class="muted small">Демо-лекции (работают без ключа):</span>
+        <span class="muted small">Демо-лекции (работают мгновенно):</span>
         <div class="row">
-          <button type="button" class="btn ghost" data-demo="db">Базы данных и транзакции (ACID)</button>
-          <button type="button" class="btn ghost" data-demo="econ">Инфляция и рыночное равновесие</button>
+          <button type="button" class="btn ghost" data-demo="db">Базы данных (ACID и SQL)</button>
+          <button type="button" class="btn ghost" data-demo="econ">Экономика (Рынок и ВВП)</button>
         </div>
       </div>
     </section>
 
+    <!-- ЭКРАН 2: РАБОЧАЯ ЗОНА -->
     <section id="view-workspace" class="hidden">
       <div class="row space-between">
         <div>
@@ -55,55 +50,73 @@
         <button type="button" id="btn-back" class="btn ghost">Новый файл</button>
       </div>
 
+      <!-- БЛОК 1: КОНСПЕКТ ДЛЯ ТЕТРАДИ -->
       <article class="card notebook-card">
         <div class="row space-between">
           <h3>1. Готовый конспект для тетради</h3>
           <button type="button" id="btn-copy-notes" class="btn small-btn">Копировать</button>
         </div>
-        <p class="muted small">Краткая структурированная выжимка без воды — удобно переписать от руки:</p>
         <div id="notebook-content" class="notebook-body"></div>
       </article>
 
-      <article class="card stage-card">
+      <!-- БЛОК 2: 3D-КАРТОЧКИ С АНИМАЦИЕЙ -->
+      <article class="card">
         <div class="row space-between">
           <div>
-            <span class="badge">Стадия 1 • Понимание</span>
-            <h3 id="game1-title">Соберите логическую последовательность</h3>
+            <span class="badge">Стадия 1 • Разминка</span>
+            <h3>3D-Карточки (нажмите для переворота)</h3>
           </div>
-          <span id="game1-status" class="status-tag">Не пройдено</span>
+          <span class="muted small" id="fc-counter">1 / 5</span>
         </div>
-        <p id="game1-desc" class="muted small">Нажимайте на блоки в правильном порядке от первого шага к финальному результату:</p>
 
-        <div id="g1-selected" class="seq-slots"></div>
-        <div id="g1-pool" class="seq-pool"></div>
-
-        <div class="row space-between" style="margin-top:12px;">
-          <button type="button" id="g1-reset" class="btn ghost">Сбросить</button>
-          <button type="button" id="g1-check" class="btn primary">Проверить порядок</button>
+        <div class="flip-scene" id="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="fc-label">ТЕРМИН</span>
+              <p id="fc-term">Загрузка...</p>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="fc-label ok">ОПРЕДЕЛЕНИЕ</span>
+              <p id="fc-def">Ответ...</p>
+            </div>
+          </div>
         </div>
-        <div id="g1-feedback" class="feedback hidden"></div>
+
+        <div class="row space-between">
+          <button type="button" id="fc-prev" class="btn ghost">← Назад</button>
+          <button type="button" id="fc-flip-btn" class="btn">Перевернуть</button>
+          <button type="button" id="fc-next" class="btn primary">Далее →</button>
+        </div>
       </article>
 
-      <article class="card stage-card">
+      <!-- БЛОК 3: АРКАДА 90-Х (КОСМИЧЕСКИЙ ШУТЕР) -->
+      <article class="card arcade-card">
         <div class="row space-between">
           <div>
-            <span class="badge">Стадия 2 • Зубрежка</span>
-            <h3>Термин-Блиц (соедините пары на скорость)</h3>
+            <span class="badge">Стадия 2 • Экзамен-Баттл (90s Arcade)</span>
+            <h3>Сбей монстра с правильным ответом!</h3>
           </div>
-          <span id="game2-timer" class="mono accent">00.0s</span>
-        </div>
-        <p class="muted small">Выберите термин слева, затем его точное определение справа, чтобы очистить поле:</p>
-
-        <div id="g2-start-overlay" class="center-box">
-          <button type="button" id="g2-start" class="btn primary">Запустить стадию зубрежки</button>
+          <span class="mono accent" id="arc-wave">Волна 1/5</span>
         </div>
 
-        <div id="g2-board" class="match-grid hidden">
-          <div id="g2-terms" class="match-col"></div>
-          <div id="g2-defs" class="match-col"></div>
+        <div class="question-banner">
+          <small class="muted">ЦЕЛЬ / ВОПРОС:</small>
+          <p id="arc-question">Нажмите «Старт игры», чтобы начать бой!</p>
         </div>
 
-        <div id="g2-result" class="feedback hidden"></div>
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="760" height="420"></canvas>
+          <div id="arc-overlay" class="arc-overlay">
+            <p id="arc-msg">Управление: стрелки <strong>← →</strong> (или мышью/пальцем) и <strong>Пробел</strong> для выстрела.</p>
+            <button type="button" id="btn-start-arcade" class="btn primary">▶ ЗАПУСТИТЬ ИГРУ</button>
+          </div>
+        </div>
+
+        <div class="mobile-controls">
+          <button type="button" id="mob-left" class="btn">◀ Влево</button>
+          <button type="button" id="mob-fire" class="btn primary">🔥 ОГОНЬ</button>
+          <button type="button" id="mob-right" class="btn">Вправо ▶</button>
+        </div>
       </article>
     </section>
   </main>
