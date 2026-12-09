@@ -8,11 +8,17 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">SYNAPSE<span>.ARCADE</span></div>
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>SYNAPSE<span class="acc">.ARCADE</span></span>
+    </div>
     <div id="u-bar" class="row hidden">
-      <span>👤 <b id="u-name"></b></span>
-      <span><b id="u-xp">0</b> XP</span>
-      <span id="u-hp">❤️❤️❤️</span>
+      <span class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <b id="u-name"></b>
+      </span>
+      <span class="pill"><b id="u-xp">0</b> XP</span>
+      <span id="u-hp" class="hp-row"></span>
       <button type="button" id="b-out" class="btn g">Выйти</button>
     </div>
   </header>
@@ -20,8 +26,8 @@
   <main class="wrap">
     <!-- ВХОД В АККАУНТ -->
     <section id="v-auth" class="box auth">
-      <h2>Вход в профиль</h2>
-      <p class="muted small">Сохраняйте конспекты из PDF/DOCX и прогресс игр.</p>
+      <h2>Вход в учебный профиль</h2>
+      <p class="muted small">Сохраняйте конспекты из PDF/DOCX и игровой прогресс.</p>
       <input id="in-log" placeholder="Логин (например: Alikhan)" />
       <input id="in-pas" type="password" placeholder="Пароль" />
       <button type="button" id="b-in" class="btn p full">Войти / Создать аккаунт</button>
@@ -38,6 +44,7 @@
       <div class="box">
         <h2>Новый конспект и игра</h2>
         <div class="drop">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" style="margin-bottom:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
           <p>Загрузите <b>.pdf</b>, <b>.docx</b> или <b>.txt</b></p>
           <label for="f-in" class="btn" style="margin-top:10px">Выбрать файл</label>
           <input id="f-in" type="file" accept=".pdf,.docx,.txt" style="display:none" />
@@ -57,7 +64,7 @@
     <section id="v-ws" class="hidden">
       <div class="row" style="margin-bottom:12px">
         <h2 id="ws-t">Тема</h2>
-        <button type="button" id="b-back" class="btn g">← Назад</button>
+        <button type="button" id="b-back" class="btn g">Назад к файлам</button>
       </div>
 
       <div class="box">
@@ -86,9 +93,9 @@
           </div>
         </div>
         <div class="row">
-          <button type="button" id="fc-p" class="btn g">←</button>
+          <button type="button" id="fc-p" class="btn g">Назад</button>
           <button type="button" id="fc-f" class="btn">Перевернуть</button>
-          <button type="button" id="fc-n" class="btn p">→</button>
+          <button type="button" id="fc-n" class="btn p">Далее</button>
         </div>
       </div>
 
@@ -97,18 +104,19 @@
           <h3>3. Экзамен-Баттл (Аркада 90-х)</h3>
           <b id="w-lbl" style="color:var(--a)">Волна 1</b>
         </div>
-        <div id="q-ban" class="q-ban">Нажмите Старт!</div>
+        <div id="q-ban" class="q-ban">Нажмите Старт</div>
         <div class="c-wrap">
           <canvas id="cv" width="740" height="380"></canvas>
           <div id="ov" class="ov">
-            <p id="ov-m">Стрелки ← → (или палец) и Пробел — сбей монстра с верным ответом!</p>
-            <button type="button" id="b-play" class="btn p">▶ СТАРТ</button>
+            <div id="ov-badge" class="ov-badge">SPACE INVADERS • STUDY EDITION</div>
+            <p id="ov-m">Стрелки Влево / Вправо (или палец) и Пробел — сбей захватчика с правильным ответом.</p>
+            <button type="button" id="b-play" class="btn p">ЗАПУСТИТЬ ИГРУ</button>
           </div>
         </div>
         <div class="mob">
-          <button type="button" id="m-l" class="btn">◀</button>
-          <button type="button" id="m-f" class="btn p">🔥 ОГОНЬ</button>
-          <button type="button" id="m-r" class="btn">▶</button>
+          <button type="button" id="m-l" class="btn">ВЛЕВО</button>
+          <button type="button" id="m-f" class="btn p">ОГОНЬ</button>
+          <button type="button" id="m-r" class="btn">ВПРАВО</button>
         </div>
       </div>
     </section>
