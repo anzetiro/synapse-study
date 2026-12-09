@@ -529,3 +529,113 @@ function gameLoop() {
   let hitBottom = false;
 
   for (let i = arc.monsters.length - 1; i >= 0; i--) {
+    const m = arc.monsters[i];
+    m.y += m.speed;
+
+    if (m.y + m.h >= 365) {
+      hitBottom = true;
+    }
+
+    for (let j = arc.bullets.length - 1; j >= 0; j--) {
+      const b = arc.bullets[j];
+      if (b.x > m.x && b.x < m.x + m.w && b.y > m.y && b.y < m.y + m.h) {
+        arc.bullets.splice(j, 1);
+        spawnExplosion(m.x + m.w / 2, m.y + m.h / 2, m.color);
+
+        if (m.isCorrect) {
+          state.xp += 50;
+          saveUserProfile();
+          arc.wave++;
+          waveCleared = true;
+        } else {
+          arc.monsters.splice(i, 1);
+          loseLife('Сбит неверный ответ! Будь внимательнее.');
+        }
+        break;
+      }
+    }
+    if (waveCleared) break;
+  }
+
+  if (waveCleared) {
+    spawnWave();
+  } else if (hitBottom) {
+    loseLife('Монстры прорвались к кораблю!');
+    if (arc.running) spawnWave();
+  }
+
+  drawFrame();
+  if (arc.running) arc.raf = requestAnimationFrame(gameLoop);
+}
+
+function loseLife(reason) {
+  arc.lives--;
+  $('#global-lives').textContent = '❤️'.repeat(Math.max(0, arc.lives)) || '💀';
+  toast(reason);
+  if (arc.lives <= 0) {
+    finishArcade(false);
+  }
+}
+
+function finishArcade(won) {
+  stopArcade();
+  $('#arc-overlay').classList.remove('hidden');
+  $('#arc-msg').innerHTML = won
+    ? `🏆 <strong>Победа! Все термины из конспекта усвоены!</strong><br>Твой счёт: ${state.xp} XP.`
+    : '💀 <strong>Корабль уничтожен!</strong> Перечитай конспект выше и попробуй снова.';
+  $('#btn-start-arcade').textContent = '↻ ИГРАТЬ СНОВА';
+}
+
+$('#btn-start-arcade').onclick = () => {
+  arc.wave = 0;
+  arc.lives = 3;
+  arc.shipX = canvas.width / 2;
+  arc.particles = [];
+  $('#global-lives').textContent = '❤️❤️❤️';
+  $('#arc-overlay').classList.add('hidden');
+  arc.running = true;
+  spawnWave();
+  gameLoop();
+};
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') arc.keys.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') arc.keys.right = true;
+  if (e.code === 'Space' && arc.running) { e.preventDefault(); fireLaser(); }
+});
+document.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') arc.keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') arc.keys.right = false;
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!arc.running) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  arc.shipX = Math.max(28, Math.min(canvas.width - 28, (e.clientX - rect.left) * scaleX));
+});
+canvas.addEventListener('pointerdown', () => fireLaser());
+
+$('#mob-left').onpointerdown = () => (arc.keys.left = true);
+$('#mob-left').onpointerup = () => (arc.keys.left = false);
+$('#mob-right').onpointerdown = () => (arc.keys.right = true);
+$('#mob-right').onpointerup = () => (arc.keys.right = false);
+$('#mob-fire').onclick = () => fireLaser();
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, slideTo = null) {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {}
+}
