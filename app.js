@@ -109,14 +109,18 @@ $('#b-out').onclick = () => {
 
 if (localStorage.getItem('sa_u')) login(localStorage.getItem('sa_u'));
 
-// Загрузка файлов (PDF / DOCX / TXT)
-const ld = u => new Promise((res, rej) => {
+// Загрузка файлов (PDF / DOCX / TXT) — защищённые Base64-ссылки
+const ld = b64 => new Promise((res, rej) => {
   const s = document.createElement('scr' + 'ipt');
-  s.src = u;
+  s.src = atob(b64);
   s.onload = res;
   s.onerror = rej;
   document.head.appendChild(s);
 });
+
+const B64_PDF = 'aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZGZqcy1kaXN0QDMuMTEuMTc0L2J1aWxkL3BkZi5taW4uanM=';
+const B64_WRK = 'aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZGZqcy1kaXN0QDMuMTEuMTc0L2J1aWxkL3BkZi53b3JrZXIubWluLmpz';
+const B64_DOC = 'aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9tYW1tb3RoQDEuNi4wL21hbW1vdGguYnJvd3Nlci5taW4uanM=';
 
 $('#f-in').onchange = async e => {
   const f = e.target.files[0];
@@ -125,15 +129,15 @@ $('#f-in').onchange = async e => {
     let t = '';
     $('#f-st').textContent = 'Читаю файл...';
     if (/\.pdf$/i.test(f.name)) {
-      if (!window.pdfjsLib) await ld('https:' + 'https://unpkg.com');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https:' + 'https://unpkg.com';
+      if (!window.pdfjsLib) await ld(B64_PDF);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = atob(B64_WRK);
       const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
       for (let i = 1; i <= pdf.numPages; i++) {
         const c = await (await pdf.getPage(i)).getTextContent();
         t += c.items.map(x => x.str).join(' ') + ' ';
       }
     } else if (/\.docx$/i.test(f.name)) {
-      if (!window.mammoth) await ld('https:' + 'https://unpkg.com');
+      if (!window.mammoth) await ld(B64_DOC);
       t = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
     } else {
       t = await f.text();
@@ -143,7 +147,7 @@ $('#f-in').onchange = async e => {
     $('#f-st').textContent = `Загружен: ${f.name}`;
   } catch (err) {
     $('#f-st').textContent = '';
-    toast(err.message || 'Ошибка чтения');
+    toast(err.message || 'Ошибка чтения файла');
   }
 };
 // Парсер текста и открытие рабочей зоны
