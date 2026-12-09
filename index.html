@@ -3,121 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synapse Arcade — Конспект, 3D-карточки и 8-bit Баттл</title>
+  <title>Synapse Arcade</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="top">
     <div class="brand">SYNAPSE<span>.ARCADE</span></div>
-    <div class="metrics">
-      <span>Очки: <strong id="global-xp">0 XP</strong></span>
-      <span>Жизни: <strong id="global-lives">❤️❤️❤️</strong></span>
+    <div id="u-bar" class="row hidden">
+      <span>👤 <b id="u-name"></b></span>
+      <span><b id="u-xp">0</b> XP</span>
+      <span id="u-hp">❤️❤️❤️</span>
+      <button type="button" id="b-out" class="btn g">Выйти</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- ЭКРАН 1: ЗАГРУЗКА PDF / DOCX -->
-    <section id="view-setup">
-      <h1>Конспект в тетрадь + 3D-карточки и Ретро-шутер</h1>
-      <p class="muted">Загрузите лекцию (.pdf или .docx) — система выжмет конспект для тетради, сделает 3D-карточки и запустит аркаду 90-х по вашим терминам.</p>
+  <main class="wrap">
+    <!-- ВХОД В АККАУНТ -->
+    <section id="v-auth" class="box auth">
+      <h2>Вход в профиль</h2>
+      <p class="muted small">Сохраняйте конспекты из PDF/DOCX и прогресс игр.</p>
+      <input id="in-log" placeholder="Логин (например: Alikhan)" />
+      <input id="in-pas" type="password" placeholder="Пароль" />
+      <button type="button" id="b-in" class="btn p full">Войти / Создать аккаунт</button>
+      <button type="button" id="b-guest" class="btn g full">Войти как Гость (1 клик)</button>
+    </section>
 
-      <div id="drop-zone" class="drop-zone" tabindex="0">
-        <p>Перетащите <strong>.pdf</strong> или <strong>.docx</strong> сюда или <button type="button" id="btn-pick" class="btn-link">выберите файл</button></p>
-        <input type="file" id="file-input" accept=".pdf,.docx,.txt" hidden />
-        <div id="file-status" class="status"></div>
+    <!-- ЛИЧНЫЙ КАБИНЕТ И ЗАГРУЗКА -->
+    <section id="v-hub" class="hidden">
+      <div id="sav-box" class="box hidden">
+        <div class="muted small">СОХРАНЁННЫЕ КОНСПЕКТЫ:</div>
+        <div id="sav-list" class="saved"></div>
       </div>
 
-      <textarea id="source-text" placeholder="Или вставьте текст лекции вручную (от 150 символов)..."></textarea>
-
-      <button type="button" id="btn-generate" class="btn primary full">Создать конспект и запустить игру</button>
-
-      <div class="demo-bar">
-        <span class="muted small">Демо-лекции (работают мгновенно):</span>
-        <div class="row">
-          <button type="button" class="btn ghost" data-demo="db">Базы данных (ACID и SQL)</button>
-          <button type="button" class="btn ghost" data-demo="econ">Экономика (Рынок и ВВП)</button>
+      <div class="box">
+        <h2>Новый конспект и игра</h2>
+        <div class="drop">
+          <p>Загрузите <b>.pdf</b>, <b>.docx</b> или <b>.txt</b></p>
+          <label for="f-in" class="btn" style="margin-top:10px">Выбрать файл</label>
+          <input id="f-in" type="file" accept=".pdf,.docx,.txt" style="display:none" />
+          <div id="f-st" class="small" style="color:var(--ok);margin-top:8px"></div>
+        </div>
+        <textarea id="txt" placeholder="Или вставьте текст лекции (от 100 символов)..."></textarea>
+        <button type="button" id="b-gen" class="btn p full">Создать конспект и запустить игру</button>
+        <div class="row" style="margin-top:14px">
+          <span class="muted small">Демо-лекции:</span>
+          <button type="button" class="btn g" data-d="db">Базы данных (ACID)</button>
+          <button type="button" class="btn g" data-d="ec">Экономика</button>
         </div>
       </div>
     </section>
 
-    <!-- ЭКРАН 2: РАБОЧАЯ ЗОНА -->
-    <section id="view-workspace" class="hidden">
-      <div class="row space-between">
-        <div>
-          <span class="badge" id="ws-subject">Предмет</span>
-          <h2 id="ws-title">Тема лекции</h2>
-        </div>
-        <button type="button" id="btn-back" class="btn ghost">Новый файл</button>
+    <!-- РАБОЧАЯ ЗОНА: КОНСПЕКТ + 3D-КАРТОЧКИ + АРКАДА -->
+    <section id="v-ws" class="hidden">
+      <div class="row" style="margin-bottom:12px">
+        <h2 id="ws-t">Тема</h2>
+        <button type="button" id="b-back" class="btn g">← Назад</button>
       </div>
 
-      <!-- БЛОК 1: КОНСПЕКТ ДЛЯ ТЕТРАДИ -->
-      <article class="card notebook-card">
-        <div class="row space-between">
-          <h3>1. Готовый конспект для тетради</h3>
-          <button type="button" id="btn-copy-notes" class="btn small-btn">Копировать</button>
+      <div class="box">
+        <div class="row">
+          <h3>1. Конспект для тетради</h3>
+          <button type="button" id="b-copy" class="btn">Копировать</button>
         </div>
-        <div id="notebook-content" class="notebook-body"></div>
-      </article>
+        <div id="ws-notes" class="notes"></div>
+      </div>
 
-      <!-- БЛОК 2: 3D-КАРТОЧКИ С АНИМАЦИЕЙ -->
-      <article class="card">
-        <div class="row space-between">
-          <div>
-            <span class="badge">Стадия 1 • Разминка</span>
-            <h3>3D-Карточки (нажмите для переворота)</h3>
-          </div>
-          <span class="muted small" id="fc-counter">1 / 5</span>
+      <div class="box">
+        <div class="row">
+          <h3>2. 3D-Карточки</h3>
+          <span id="fc-cnt" class="muted small">1/5</span>
         </div>
-
-        <div class="flip-scene" id="flip-card">
-          <div class="flip-inner">
-            <div class="flip-face flip-front">
-              <span class="fc-label">ТЕРМИН</span>
-              <p id="fc-term">Загрузка...</p>
+        <div id="fc" class="flip">
+          <div class="flip-in">
+            <div class="face">
+              <small class="muted">ТЕРМИН</small>
+              <p id="fc-q" style="margin-top:8px;font-weight:700"></p>
             </div>
-            <div class="flip-face flip-back">
-              <span class="fc-label ok">ОПРЕДЕЛЕНИЕ</span>
-              <p id="fc-def">Ответ...</p>
+            <div class="face back">
+              <small style="color:var(--ok)">ОТВЕТ</small>
+              <p id="fc-a" style="margin-top:8px;font-weight:600"></p>
             </div>
           </div>
         </div>
-
-        <div class="row space-between">
-          <button type="button" id="fc-prev" class="btn ghost">← Назад</button>
-          <button type="button" id="fc-flip-btn" class="btn">Перевернуть</button>
-          <button type="button" id="fc-next" class="btn primary">Далее →</button>
+        <div class="row">
+          <button type="button" id="fc-p" class="btn g">←</button>
+          <button type="button" id="fc-f" class="btn">Перевернуть</button>
+          <button type="button" id="fc-n" class="btn p">→</button>
         </div>
-      </article>
+      </div>
 
-      <!-- БЛОК 3: АРКАДА 90-Х (КОСМИЧЕСКИЙ ШУТЕР) -->
-      <article class="card arcade-card">
-        <div class="row space-between">
-          <div>
-            <span class="badge">Стадия 2 • Экзамен-Баттл (90s Arcade)</span>
-            <h3>Сбей монстра с правильным ответом!</h3>
-          </div>
-          <span class="mono accent" id="arc-wave">Волна 1/5</span>
+      <div class="box">
+        <div class="row">
+          <h3>3. Экзамен-Баттл (Аркада 90-х)</h3>
+          <b id="w-lbl" style="color:var(--a)">Волна 1</b>
         </div>
-
-        <div class="question-banner">
-          <small class="muted">ЦЕЛЬ / ВОПРОС:</small>
-          <p id="arc-question">Нажмите «Старт игры», чтобы начать бой!</p>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="game-canvas" width="760" height="420"></canvas>
-          <div id="arc-overlay" class="arc-overlay">
-            <p id="arc-msg">Управление: стрелки <strong>← →</strong> (или мышью/пальцем) и <strong>Пробел</strong> для выстрела.</p>
-            <button type="button" id="btn-start-arcade" class="btn primary">▶ ЗАПУСТИТЬ ИГРУ</button>
+        <div id="q-ban" class="q-ban">Нажмите Старт!</div>
+        <div class="c-wrap">
+          <canvas id="cv" width="740" height="380"></canvas>
+          <div id="ov" class="ov">
+            <p id="ov-m">Стрелки ← → (или палец) и Пробел — сбей монстра с верным ответом!</p>
+            <button type="button" id="b-play" class="btn p">▶ СТАРТ</button>
           </div>
         </div>
-
-        <div class="mobile-controls">
-          <button type="button" id="mob-left" class="btn">◀ Влево</button>
-          <button type="button" id="mob-fire" class="btn primary">🔥 ОГОНЬ</button>
-          <button type="button" id="mob-right" class="btn">Вправо ▶</button>
+        <div class="mob">
+          <button type="button" id="m-l" class="btn">◀</button>
+          <button type="button" id="m-f" class="btn p">🔥 ОГОНЬ</button>
+          <button type="button" id="m-r" class="btn">▶</button>
         </div>
-      </article>
+      </div>
     </section>
   </main>
 
