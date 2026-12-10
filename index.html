@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYNAPSE LMS — Адаптивная подготовка и аналитика знаний</title>
+  <title>SYNAPSE LMS — Адаптивная платформа и 8-bit Блок-Баттл</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ (SAAS SIDEBAR) -->
     <aside class="sidebar">
       <div class="logo">
         <span class="logo-mark">S</span>
         <div>
           <div class="logo-title">SYNAPSE <span>LMS</span></div>
-          <div class="logo-sub">Adaptive EdTech</div>
+          <div class="logo-sub">EdTech &amp; Gamification</div>
         </div>
       </div>
 
       <nav class="nav-menu">
         <button type="button" class="nav-btn active" data-tab="modules">Мои модули</button>
+        <button type="button" class="nav-btn" data-tab="arcade">8-bit Блок-Баттл</button>
         <button type="button" class="nav-btn" data-tab="exam">Симулятор РК и пробелы</button>
         <button type="button" class="nav-btn" data-tab="teacher">Кабинет преподавателя</button>
         <button type="button" class="nav-btn" data-tab="rating">Рейтинг группы</button>
@@ -38,26 +38,12 @@
       </div>
     </aside>
 
-    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
     <main class="main-area">
-      <!-- ВЕРХНЯЯ ПАНЕЛЬ МЕТРИК -->
       <header class="kpi-strip">
-        <div class="kpi-box">
-          <span class="kpi-lbl">Освоено тем</span>
-          <strong class="kpi-val" id="kpi-modules">2</strong>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-lbl">Индекс точности</span>
-          <strong class="kpi-val accent" id="kpi-acc">84%</strong>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-lbl">Активные пробелы</span>
-          <strong class="kpi-val warn" id="kpi-gaps">0</strong>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-lbl">Рейтинг (XP)</span>
-          <strong class="kpi-val ok" id="kpi-xp">250</strong>
-        </div>
+        <div class="kpi-box"><span class="kpi-lbl">Освоено тем</span><strong class="kpi-val" id="kpi-modules">2</strong></div>
+        <div class="kpi-box"><span class="kpi-lbl">Индекс точности</span><strong class="kpi-val accent" id="kpi-acc">84%</strong></div>
+        <div class="kpi-box"><span class="kpi-lbl">Активные пробелы</span><strong class="kpi-val warn" id="kpi-gaps">0</strong></div>
+        <div class="kpi-box"><span class="kpi-lbl">Рейтинг (XP)</span><strong class="kpi-val ok" id="kpi-xp">250</strong></div>
       </header>
 
       <!-- ВКЛАДКА 1: МОДУЛИ И КОНСПЕКТЫ -->
@@ -65,12 +51,11 @@
         <div class="sec-header">
           <div>
             <h1>Учебные модули и конспекты</h1>
-            <p class="muted">Загрузите силлабус или лекцию (.pdf, .docx, .txt) — система сформирует структурированный конспект и адаптивный тест.</p>
+            <p class="muted">Загрузите силлабус или лекцию (.pdf, .docx, .txt) — система сформирует конспект и уровни для 8-bit игры.</p>
           </div>
           <button type="button" id="btn-open-upload" class="btn primary">+ Загрузить лекцию</button>
         </div>
 
-        <!-- ФОРМА ЗАГРУЗКИ (СКРЫТА ПО УМОЛЧАНИЮ) -->
         <div id="upload-panel" class="card hidden">
           <div class="row space-between">
             <h3>Создание нового учебного модуля</h3>
@@ -83,29 +68,58 @@
             <div id="file-status" class="status-text"></div>
           </div>
           <textarea id="source-text" placeholder="Или вставьте текст лекции вручную (от 100 символов)..."></textarea>
-          <button type="button" id="btn-build-module" class="btn primary full">Сформировать конспект и базу вопросов</button>
+          <button type="button" id="btn-build-module" class="btn primary full">Сформировать конспект и уровни</button>
         </div>
 
-        <!-- СПИСОК МОДУЛЕЙ -->
         <div id="modules-grid" class="modules-grid"></div>
 
-        <!-- ПРОСМОТР КОНСПЕКТА ВЫБРАННОГО МОДУЛЯ -->
         <div id="note-viewer" class="card hidden" style="margin-top:20px">
           <div class="row space-between">
-            <div>
-              <span class="badge" id="nv-tag">Дисциплина</span>
-              <h2 id="nv-title">Название лекции</h2>
-            </div>
+            <div><span class="badge" id="nv-tag">Дисциплина</span><h2 id="nv-title">Название лекции</h2></div>
             <div class="row">
               <button type="button" id="nv-copy" class="btn small-btn">Скопировать в тетрадь</button>
-              <button type="button" id="nv-start-exam" class="btn primary small-btn">Пройти контроль знаний</button>
+              <button type="button" id="nv-start-arcade" class="btn primary small-btn">В 8-bit Блок-Баттл</button>
             </div>
           </div>
           <div id="nv-body" class="note-sheet"></div>
         </div>
       </section>
 
-      <!-- ВКЛАДКА 2: АДАПТИВНЫЙ СИМУЛЯТОР РК И БАНК ПРОБЕЛОВ -->
+      <!-- ВКЛАДКА 2: 8-BIT ТЕТРИС + КОСМИЧЕСКИЙ ИСТРЕБИТЕЛЬ -->
+      <section id="tab-arcade" class="tab-view hidden">
+        <div class="sec-header">
+          <div>
+            <h1>8-bit Блок-Баттл (Тетрис-защита)</h1>
+            <p class="muted">Сверху падают пиксельные блоки-термины. Выберите верный ответ — корабль наведётся и взорвёт блок лазером, пока стакан не заполнился!</p>
+          </div>
+          <div class="row">
+            <select id="arc-mod-select" class="select-input"></select>
+            <button type="button" id="btn-arc-start" class="btn primary">Старт 8-bit игры</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row space-between" style="margin-bottom:12px">
+            <span class="badge" id="arc-status-badge">8-BIT ENGINE • TETRIS DEFENSE</span>
+            <span class="mono ok" id="arc-score">СЧЁТ: 0 XP</span>
+          </div>
+          <div class="tetris-layout">
+            <canvas id="tetris-cv" width="420" height="460"></canvas>
+            <div class="tetris-side">
+              <div class="t-box">
+                <small class="muted">АКТИВНЫЙ БЛОК-ТЕРМИН:</small>
+                <h3 id="arc-term" style="margin-top:6px;color:#38bdf8">Нажмите «Старт 8-bit игры»</h3>
+              </div>
+              <div class="t-box">
+                <small class="muted">ВЫБЕРИТЕ ОТВЕТ ДЛЯ ВЫСТРЕЛА:</small>
+                <div id="arc-btns" class="exam-opts" style="margin-top:10px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: АДАПТИВНЫЙ СИМУЛЯТОР РК И ПРОБЕЛЫ -->
       <section id="tab-exam" class="tab-view hidden">
         <div class="sec-header">
           <div>
@@ -118,7 +132,6 @@
           </div>
         </div>
 
-        <!-- БАНК ПРОБЕЛОВ -->
         <div id="gaps-card" class="card warn-border hidden">
           <div class="row space-between">
             <h3>Выявленные пробелы (требуют закрытия)</h3>
@@ -127,7 +140,6 @@
           <div id="gaps-list" class="gaps-list"></div>
         </div>
 
-        <!-- ОКНО ТЕСТИРОВАНИЯ -->
         <div id="exam-runner" class="card hidden">
           <div class="row space-between" style="margin-bottom:14px">
             <span class="badge" id="ex-mode-badge">Режим: Полный контроль</span>
@@ -139,7 +151,6 @@
           <button type="button" id="ex-next" class="btn primary full hidden" style="margin-top:14px">Следующий вопрос</button>
         </div>
 
-        <!-- ИТОГОВАЯ ДИАГНОСТИКА ПОСЛЕ ТЕСТА -->
         <div id="exam-summary" class="card hidden">
           <h2>Диагностический отчёт по попытке</h2>
           <div class="summary-grid">
@@ -152,7 +163,7 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 3: КАБИНЕТ ПРЕПОДАВАТЕЛЯ (B2B АНАЛИТИКА) -->
+      <!-- ВКЛАДКА 4: КАБИНЕТ ПРЕПОДАВАТЕЛЯ -->
       <section id="tab-teacher" class="tab-view hidden">
         <div class="sec-header">
           <div>
@@ -164,8 +175,7 @@
 
         <div class="card">
           <h3>Ссылка-приглашение для студенческой группы</h3>
-          <p class="muted small" style="margin:6px 0 12px">Отправьте эту ссылку в чат группы — результаты прохождения автоматически попадут в ведомость ниже.</p>
-          <div class="row">
+          <div class="row" style="margin-top:10px">
             <input type="text" id="invite-link" readonly class="readonly-input" />
             <button type="button" id="btn-copy-invite" class="btn">Копировать ссылку</button>
           </div>
@@ -173,44 +183,30 @@
 
         <div class="card">
           <h3>Тепловая карта проблемных тем потока</h3>
-          <p class="muted small" style="margin-bottom:14px">Темы, в которых студенты допускают больше всего ошибок (рекомендуется разобрать на семинаре):</p>
-          <div id="heatmap-list" class="heatmap-col"></div>
+          <div id="heatmap-list" class="heatmap-col" style="margin-top:12px"></div>
         </div>
 
         <div class="card">
           <h3>Ведомость группы (ИС-21 / Нархоз)</h3>
           <div class="table-wrap">
             <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Студент</th>
-                  <th>Модуль</th>
-                  <th>Точность</th>
-                  <th>Статус допуска</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Студент</th><th>Модуль</th><th>Точность</th><th>Статус допуска</th></tr></thead>
               <tbody id="gradebook-body"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ВКЛАДКА 4: РЕЙТИНГ ГРУППЫ -->
+      <!-- ВКЛАДКА 5: РЕЙТИНГ ГРУППЫ -->
       <section id="tab-rating" class="tab-view hidden">
         <div class="sec-header">
-          <div>
-            <h1>Академический рейтинг потока</h1>
-            <p class="muted">Ранжирование по индексу регулярности, точности ответов и закрытию пробелов.</p>
-          </div>
+          <div><h1>Академический рейтинг потока</h1><p class="muted">Ранжирование по индексу регулярности, точности ответов и очкам 8-bit Блок-Баттла.</p></div>
         </div>
-        <div class="card">
-          <div id="leaderboard-list" class="lb-col"></div>
-        </div>
+        <div class="card"><div id="leaderboard-list" class="lb-col"></div></div>
       </section>
     </main>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО СМЕНЫ ПРОФИЛЯ -->
   <div id="profile-modal" class="modal hidden">
     <div class="modal-box">
       <h3>Настройка учебного профиля</h3>
