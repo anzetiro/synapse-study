@@ -537,3 +537,221 @@ o.connect(g); g.connect(actx.destination);
 o.start(); o.stop(actx.currentTime + dur);
 } catch {}
 }
+// ---------- Вкладка 3: Адаптивный симулятор РК и банк пробелов ----------
+let examQueue = [];
+let examIdx = 0;
+let examCorrect = 0;
+let examErrors = 0;
+let isGapDrill = false;
+
+function renderExamSetup() {
+  const sel = $('#exam-module-select');
+  sel.innerHTML = state.modules.map(m => `<option value="${m.id}">${m.subject}: ${m.title}</option>`).join('');
+
+  const gapsCard = $('#gaps-card');
+  if (state.gaps.length > 0) {
+    gapsCard.classList.remove('hidden');
+    $('#gaps-list').innerHTML = state.gaps
+      .map(g => `<div class="gap-item"><strong>Тема: ${g.topic}</strong> — <span class="muted">${g.q}</span></div>`)
+      .join('');
+  } else {
+    gapsCard.classList.add('hidden');
+  }
+}
+
+$('#btn-run-exam').onclick = () => {
+  const mod = state.modules.find(m => m.id === $('#exam-module-select').value) || state.modules[0];
+  startExam(mod.questions, false);
+};
+
+$('#btn-drill-gaps').onclick = () => {
+  if (!state.gaps.length) return;
+  startExam([...state.gaps], true);
+};
+
+function startExam(questions, drillMode) {
+  isGapDrill = drillMode;
+  examQueue = [...questions].sort(() => Math.random() - 0.5);
+  examIdx = 0;
+  examCorrect = 0;
+  examErrors = 0;
+
+  $('#exam-summary').classList.add('hidden');
+  $('#exam-runner').classList.remove('hidden');
+  $('#ex-mode-badge').textContent = drillMode ? 'Режим: Закрытие пробелов' : 'Режим: Контроль РК';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = examQueue[examIdx];
+  $('#ex-progress').textContent = `Вопрос ${examIdx + 1} из ${examQueue.length}`;
+  $('#ex-question').textContent = item.q;
+  $('#ex-feedback').classList.add('hidden');
+  $('#ex-next').classList.add('hidden');
+
+  const opts = [item.a, ...item.d].sort(() => Math.random() - 0.5);
+  const box = $('#ex-options');
+  box.innerHTML = '';
+
+  opts.forEach(optText => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt-btn';
+    b.textContent = optText;
+    b.onclick = () => handleAnswer(b, optText === item.a, item);
+    box.appendChild(b);
+  });
+}
+
+function handleAnswer(btn, isRight, item) {
+  document.querySelectorAll('#ex-options .opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === item.a) b.classList.add('ok');
+  });
+
+  state.answeredTotal++;
+  const fb = $('#ex-feedback');
+  fb.classList.remove('hidden');
+
+  if (isRight) {
+    examCorrect++;
+    state.correctTotal++;
+    state.xp += 35;
+    state.gaps = state.gaps.filter(g => g.id !== item.id);
+    fb.textContent = isGapDrill
+      ? `Верно! Пробел по теме «${item.topic}» закрыт и удалён из списка долгов.`
+      : `Верно! Тема «${item.topic}» подтверждена (+35 XP).`;
+  } else {
+    btn.classList.add('err');
+    examErrors++;
+    if (!state.gaps.some(g => g.id === item.id)) {
+      state.gaps.push(item);
+    }
+    fb.textContent = `Ошибка. Вопрос по теме «${item.topic}» добавлен в Банк пробелов для повторной отработки.`;
+  }
+
+  saveState();
+  $('#ex-next').classList.remove('hidden');
+}
+
+$('#ex-next').onclick = () => {
+  examIdx++;
+  if (examIdx < examQueue.length) {
+    renderQuestion();
+  } else {
+    finishExam();
+  }
+};
+
+function finishExam() {
+  $('#exam-runner').classList.add('hidden');
+  $('#exam-summary').classList.remove('hidden');
+
+  const pct = Math.round((examCorrect / examQueue.length) * 100);
+  $('#sum-score').textContent = `${pct}%`;
+  $('#sum-ok').textContent = examCorrect;
+  $('#sum-err').textContent = examErrors;
+
+  $('#sum-verdict').textContent = pct >= 70
+    ? 'Уровень готовности соответствует допуску к рубежному контролю (70%+).'
+    : 'Обнаружены критические пробелы в знаниях. Рекомендуется запустить отработку слабых тем.';
+
+  const modTitle = ($('#exam-module-select').selectedOptions[0]?.textContent || 'Контроль знаний').split(': ').pop();
+  const existingIdx = state.gradebook.findIndex(r => r.name === state.user);
+  const record = {
+    name: state.user,
+    module: modTitle,
+    score: pct,
+    status: pct >= 70 ? 'Допущен' : 'Закрывает пробелы'
+  };
+  if (existingIdx >= 0) state.gradebook[existingIdx] = record;
+  else state.gradebook.unshift(record);
+
+  saveState();
+  renderExamSetup();
+}
+
+$('#btn-retry-exam').onclick = () => {
+  $('#exam-summary').classList.add('hidden');
+  renderExamSetup();
+};
+
+// ---------- Вкладка 4: Кабинет преподавателя (B2B аналитика и CSV) ----------
+function renderTeacherView() {
+  const baseUrl = window.location.href.split('?')[0];
+  $('#invite-link').value = `${baseUrl}?group=IS-21&invite=rk1`;
+
+  const weakTopics = [
+    { topic: 'Isolation (Уровни изоляции транзакций)', errRate: 64 },
+    { topic: 'Инфляция издержек vs Инфляция спроса', errRate: 48 },
+    { topic: 'Durability и журналирование WAL', errRate: 35 }
+  ];
+
+  if (state.gaps.length > 0) {
+    weakTopics.unshift({ topic: `${state.gaps[0].topic} (активный пробел группы)`, errRate: 72 });
+  }
+
+  $('#heatmap-list').innerHTML = weakTopics.map(w => `
+    <div class="hm-row">
+      <div class="row space-between">
+        <strong>${w.topic}</strong>
+        <span class="warn mono">${w.errRate}% ошибок в группе</span>
+      </div>
+      <div class="hm-bar"><div class="hm-fill" style="width:${w.errRate}%"></div></div>
+    </div>
+  `).join('');
+
+  $('#gradebook-body').innerHTML = state.gradebook.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td class="muted">${r.module}</td>
+      <td class="mono ${r.score >= 70 ? 'ok' : 'warn'}">${r.score}%</td>
+      <td>${r.status}</td>
+    </tr>
+  `).join('');
+}
+
+$('#btn-copy-invite').onclick = () => {
+  navigator.clipboard.writeText($('#invite-link').value);
+  toast('Ссылка-приглашение для группы скопирована');
+};
+
+$('#btn-export-csv').onclick = () => {
+  const rows = [['Студент', 'Дисциплина / Модуль', 'Результат (%)', 'Статус допуска']];
+  state.gradebook.forEach(r => rows.push([r.name, r.module, r.score, r.status]));
+  const csvContent = '\uFEFF' + rows.map(e => e.join(';')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'vedomost_synapse_lms.csv';
+  link.click();
+  toast('Ведомость успеваемости скачана (.CSV для Excel)');
+};
+
+// ---------- Вкладка 5: Академический рейтинг ----------
+function renderRatingView() {
+  const board = [
+    { name: 'Аружан Серикбай (ИС-21)', xp: 480, acc: 94 },
+    { name: state.user, xp: state.xp, acc: state.answeredTotal ? Math.round((state.correctTotal / state.answeredTotal) * 100) : 84, isMe: true },
+    { name: 'Мадина Омарова (ИС-21)', xp: 340, acc: 88 },
+    { name: 'Данияр Касымов (ИС-21)', xp: 210, acc: 78 },
+    { name: 'Ернар Тлеубергенов (ИС-21)', xp: 140, acc: 62 }
+  ].sort((a, b) => b.xp - a.xp);
+
+  $('#leaderboard-list').innerHTML = board.map((u, idx) => `
+    <div class="lb-row ${u.isMe ? 'me' : ''}">
+      <div class="row">
+        <span class="mono muted">#${idx + 1}</span>
+        <strong>${u.name}</strong>
+      </div>
+      <div class="row">
+        <span class="muted small">Точность: ${u.acc}%</span>
+        <span class="mono accent">${u.xp} XP</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Инициализация
+updateKPI();
+renderModules();
