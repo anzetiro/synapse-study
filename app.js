@@ -3,755 +3,258 @@ const $ = s => document.querySelector(s);
 
 const DEFAULT_MODULES = [
   {
-    id: 'm1',
-    subject: 'Базы данных',
-    title: 'Транзакции и свойства ACID',
+    id: 'm1', subject: 'Базы данных', title: 'Транзакции и свойства ACID',
     notes: [
       'Транзакция — группа операций с БД, выполняемая как единое целое (COMMIT или ROLLBACK).',
-      'Atomicity (Атомарность) — принцип «всё или ничего» при сбое на любом шаге.',
-      'Consistency (Согласованность) — перевод БД из одного валидного состояния в другое.',
-      'Isolation (Изолированность) — параллельные транзакции не влияют на промежуточные данные друг друга.',
-      'Durability (Долговечность) — зафиксированные изменения сохраняются даже при отключении питания.'
+      'Atomicity — принцип «всё или ничего» при сбое на любом шаге.',
+      'Consistency — перевод БД из одного валидного состояния в другое.',
+      'Isolation — параллельные транзакции не мешают друг другу.',
+      'Durability — зафиксированные изменения сохраняются даже при сбое питания.'
     ],
     questions: [
-      { id: 'q1', topic: 'Atomicity', q: 'Какое свойство ACID гарантирует принцип «всё или ничего» при сбое транзакции?', a: 'Atomicity (Атомарность)', d: ['Durability (Долговечность)', 'Isolation (Изолированность)', 'Normalization (Нормализация)'] },
-      { id: 'q2', topic: 'Durability', q: 'Что обеспечивает сохранность данных после команды COMMIT при отключении питания?', a: 'Durability (Долговечность)', d: ['Consistency (Согласованность)', 'Read Uncommitted', 'Кэширование в RAM'] },
-      { id: 'q3', topic: 'ROLLBACK', q: 'Какая команда SQL полностью отменяет все незафиксированные изменения текущей транзакции?', a: 'ROLLBACK', d: ['TRUNCATE', 'COMMIT', 'SAVEPOINT'] },
-      { id: 'q4', topic: 'Dirty Read', q: 'Как называется чтение данных, которые ещё не подтверждены другой параллельной транзакцией?', a: 'Dirty Read (Грязное чтение)', d: ['Phantom Read', 'Deadlock', 'Index Scan'] }
+      { id: 'q1', topic: 'Atomicity', q: 'Какое свойство ACID гарантирует принцип «всё или ничего»?', a: 'Atomicity (Атомарность)', d: ['Durability', 'Isolation', 'Normalization'] },
+      { id: 'q2', topic: 'Durability', q: 'Что обеспечивает сохранность данных после COMMIT при сбое питания?', a: 'Durability (Долговечность)', d: ['Consistency', 'Read Uncommitted', 'Кэш RAM'] },
+      { id: 'q3', topic: 'ROLLBACK', q: 'Какая команда SQL отменяет все незафиксированные изменения?', a: 'ROLLBACK', d: ['TRUNCATE', 'COMMIT', 'SAVEPOINT'] },
+      { id: 'q4', topic: 'Dirty Read', q: 'Как называется чтение неподтверждённых данных другой транзакции?', a: 'Dirty Read', d: ['Phantom Read', 'Deadlock', 'Index Scan'] }
     ]
   },
   {
-    id: 'm2',
-    subject: 'Экономика',
-    title: 'Рыночное равновесие и инфляция',
+    id: 'm2', subject: 'Экономика', title: 'Рыночное равновесие и инфляция',
     notes: [
-      'Равновесная цена (Pe) — цена, при которой объём спроса равен объёму предложения (Qd = Qs).',
-      'Дефицит возникает, если государственная или рыночная цена установлена ниже равновесной.',
-      'Инфляция издержек — рост цен из-за удорожания сырья, энергоносителей и заработных плат.',
-      'Стагфляция — одновременный рост инфляции и спад производства на фоне безработицы.'
+      'Равновесная цена (Pe) — цена, при которой спрос равен предложению (Qd = Qs).',
+      'Дефицит возникает, если цена установлена ниже равновесной.',
+      'Инфляция издержек — рост цен из-за удорожания сырья и зарплат.',
+      'Стагфляция — одновременный рост инфляции и спад производства.'
     ],
     questions: [
-      { id: 'q5', topic: 'Дефицит', q: 'Что возникает на рынке, если цена товара зафиксирована ниже точки равновесия (Pe)?', a: 'Дефицит товара (Qd > Qs)', d: ['Затоваривание и излишек', 'Дефляция цен', 'Снижение спроса до нуля'] },
-      { id: 'q6', topic: 'Стагфляция', q: 'Как называется сочетание высокой инфляции со спадом производства и ростом безработицы?', a: 'Стагфляция', d: ['Дефляция', 'Гиперинфляция спроса', 'Экономический бум'] },
-      { id: 'q7', topic: 'Инфляция издержек', q: 'Чем вызвана инфляция издержек производства?', a: 'Ростом цен на сырьё, логистику и зарплаты', d: ['Избыточной печатью денег ЦБ', 'Снижением налогов для бизнеса', 'Ростом курса национальной валюты'] }
+      { id: 'q5', topic: 'Дефицит', q: 'Что возникает на рынке, если цена зафиксирована ниже точки равновесия?', a: 'Дефицит товара (Qd > Qs)', d: ['Излишек товара', 'Дефляция', 'Снижение спроса'] },
+      { id: 'q6', topic: 'Стагфляция', q: 'Сочетание высокой инфляции со спадом производства и безработицей:', a: 'Стагфляция', d: ['Дефляция', 'Гиперинфляция', 'Бум'] },
+      { id: 'q7', topic: 'Инфляция издержек', q: 'Чем вызвана инфляция издержек производства?', a: 'Ростом цен на сырьё, логистику и зарплаты', d: ['Печатью денег ЦБ', 'Снижением налогов', 'Ростом курса валюты'] }
     ]
   }
 ];
 
-const DEFAULT_GRADEBOOK = [
-  { name: 'Аружан Серикбай', module: 'Базы данных (ACID)', score: 92, status: 'Допущена' },
-  { name: 'Данияр Касымов', module: 'Базы данных (ACID)', score: 78, status: 'Допущен' },
-  { name: 'Мадина Омарова', module: 'Экономика и инфляция', score: 88, status: 'Допущена' },
-  { name: 'Ернар Тлеубергенов', module: 'Базы данных (ACID)', score: 45, status: 'Закрывает пробелы' }
-];
-
-let state = JSON.parse(localStorage.getItem('synapse_lms_v2') || 'null') || {
-  user: 'Алихан (ИС-21)',
-  role: 'Студент',
-  xp: 250,
-  correctTotal: 8,
-  answeredTotal: 10,
-  modules: DEFAULT_MODULES,
-  gaps: [],
-  gradebook: DEFAULT_GRADEBOOK
+let state = JSON.parse(localStorage.getItem('synapse_lms_v3') || 'null') || {
+  user: 'Алихан (ИС-21)', role: 'Студент', xp: 250, correct: 8, total: 10,
+  modules: DEFAULT_MODULES, gaps: [],
+  gradebook: [
+    { name: 'Аружан Серикбай', module: 'Базы данных (ACID)', score: 92, status: 'Допущена' },
+    { name: 'Данияр Касымов', module: 'Базы данных (ACID)', score: 78, status: 'Допущен' },
+    { name: 'Ернар Тлеубергенов', module: 'Базы данных (ACID)', score: 45, status: 'Закрывает пробелы' }
+  ]
 };
 
-let activeMod = null;
+let activeMod = null, eq = [], ei = 0, ec = 0, ee = 0, drill = false;
+let tet = { run: false, raf: 0, list: [], idx: 0, stack: [], cur: null, sx: 210, tx: 210, laser: null, pts: [], sc: 0 };
 
-function saveState() {
-  localStorage.setItem('synapse_lms_v2', JSON.stringify(state));
-  updateKPI();
-}
-
-function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.add('hidden'), 4000);
-}
-
-function updateKPI() {
+function save() {
+  localStorage.setItem('synapse_lms_v3', JSON.stringify(state));
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 100;
+  const rdy = Math.min(100, Math.max(15, acc - state.gaps.length * 8));
   $('#sb-role').textContent = `${state.role} • ИС-21`;
   $('#sb-user').textContent = state.user;
-  const acc = state.answeredTotal ? Math.round((state.correctTotal / state.answeredTotal) * 100) : 100;
-  const readiness = Math.min(100, Math.max(15, acc - state.gaps.length * 8));
-
-  $('#sb-bar').style.width = `${readiness}%`;
-  $('#sb-pct').textContent = `${readiness}%`;
+  $('#sb-bar').style.width = `${rdy}%`;
+  $('#sb-pct').textContent = `${rdy}%`;
   $('#kpi-modules').textContent = state.modules.length;
   $('#kpi-acc').textContent = `${acc}%`;
   $('#kpi-gaps').textContent = state.gaps.length;
   $('#kpi-xp').textContent = state.xp;
 }
 
-// Навигация по вкладкам
-document.querySelectorAll('.nav-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const tab = btn.dataset.tab;
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-    $(`#tab-${tab}`).classList.remove('hidden');
+function toast(m) {
+  const el = $('#toast'); el.textContent = m; el.classList.remove('hidden');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 4000);
+}
 
-    if (tab !== 'arcade') stopTetris();
-    if (tab === 'arcade') renderArcadeSetup();
-    if (tab === 'exam') renderExamSetup();
-    if (tab === 'teacher') renderTeacherView();
-    if (tab === 'rating') renderRatingView();
-  };
+// Навигация
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const t = b.dataset.tab;
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+  $(`#tab-${t}`).classList.remove('hidden');
+  if (t !== 'arcade') { tet.run = false; cancelAnimationFrame(tet.raf); }
+  if (t === 'arcade') { $('#arc-mod-select').innerHTML = state.modules.map(m => `<option value="${m.id}">${m.title}</option>`).join(''); drawTet(); }
+  if (t === 'exam') renderExamSetup();
+  if (t === 'teacher') renderTeacher();
+  if (t === 'rating') renderRating();
 });
 
-// Смена профиля
-$('#btn-switch-user').onclick = () => {
-  $('#inp-fullname').value = state.user;
-  $('#inp-role').value = state.role;
-  $('#profile-modal').classList.remove('hidden');
-};
+// Профиль
+$('#btn-switch-user').onclick = () => { $('#inp-fullname').value = state.user; $('#inp-role').value = state.role; $('#profile-modal').classList.remove('hidden'); };
 $('#btn-cancel-profile').onclick = () => $('#profile-modal').classList.add('hidden');
 $('#btn-save-profile').onclick = () => {
-  const name = $('#inp-fullname').value.trim();
-  if (name) state.user = name;
-  state.role = $('#inp-role').value;
-  saveState();
-  $('#profile-modal').classList.add('hidden');
-  toast(`Профиль обновлён: ${state.user} (${state.role})`);
+  if ($('#inp-fullname').value.trim()) state.user = $('#inp-fullname').value.trim();
+  state.role = $('#inp-role').value; save(); $('#profile-modal').classList.add('hidden'); toast('Профиль обновлён');
 };
 
-// Загрузка файлов (PDF / DOCX / TXT) через Base64
-const ld = b64 => new Promise((res, rej) => {
-  const s = document.createElement('scr' + 'ipt');
-  s.src = atob(b64);
-  s.onload = res;
-  s.onerror = rej;
-  document.head.appendChild(s);
-});
-
-const B64_PDF = 'aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZGZqcy1kaXN0QDMuMTEuMTc0L2J1aWxkL3BkZi5taW4uanM=';
-const B64_WRK = 'aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZGZqcy1kaXN0QDMuMTEuMTc0L2J1aWxkL3BkZi53b3JrZXIubWluLmpz';
-const B64_DOC = 'aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9tYW1tb3RoQDEuNi4wL21hbW1vdGguYnJvd3Nlci5taW4uanM=';
-
+// Загрузка файлов (PDF / DOCX / TXT)
+const ld = b64 => new Promise((res, rej) => { const s = document.createElement('scr' + 'ipt'); s.src = atob(b64); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 $('#file-input').onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
+  const f = e.target.files[0]; if (!f) return;
   try {
-    let t = '';
-    $('#file-status').textContent = 'Извлечение структуры документа...';
+    let t = ''; $('#file-status').textContent = 'Чтение файла...';
     if (/\.pdf$/i.test(f.name)) {
-      if (!window.pdfjsLib) await ld(B64_PDF);
-      pdfjsLib.GlobalWorkerOptions.workerSrc = atob(B64_WRK);
+      if (!window.pdfjsLib) await ld('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZGZqcy1kaXN0QDMuMTEuMTc0L2J1aWxkL3BkZi5taW4uanM=');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = atob('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZGZqcy1kaXN0QDMuMTEuMTc0L2J1aWxkL3BkZi53b3JrZXIubWluLmpz');
       const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const c = await (await pdf.getPage(i)).getTextContent();
-        t += c.items.map(x => x.str).join(' ') + ' ';
-      }
+      for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); t += c.items.map(x => x.str).join(' ') + ' '; }
     } else if (/\.docx$/i.test(f.name)) {
-      if (!window.mammoth) await ld(B64_DOC);
+      if (!window.mammoth) await ld('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9tYW1tb3RoQDEuNi4wL21hbW1vdGguYnJvd3Nlci5taW4uanM=');
       t = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
-    } else {
-      t = await f.text();
-    }
-    if (t.trim().length < 100) throw new Error('В документе слишком мало текста (нужно от 100 символов)');
-    $('#source-text').value = t.trim();
-    $('#file-status').textContent = `Файл обработан: ${f.name} (${t.trim().length} симв.)`;
-  } catch (err) {
-    $('#file-status').textContent = '';
-    toast(err.message || 'Ошибка чтения файла');
-  }
+    } else t = await f.text();
+    if (t.trim().length < 100) throw new Error('Мало текста в файле');
+    $('#source-text').value = t.trim(); $('#file-status').textContent = `Загружен: ${f.name}`;
+  } catch (err) { $('#file-status').textContent = ''; toast(err.message || 'Ошибка чтения'); }
 };
-// ---------- Вкладка 1: Модули и генератор конспекта ----------
+
+// Модули и конспекты
 function renderModules() {
-  const grid = $('#modules-grid');
-  grid.innerHTML = '';
-  state.modules.forEach(mod => {
-    const card = document.createElement('div');
-    card.className = 'mod-card';
-    card.innerHTML = `
-      <div>
-        <span class="badge">${mod.subject}</span>
-        <h3>${mod.title}</h3>
-        <p class="muted small" style="margin-top:6px">${mod.notes.length} тезисов • ${mod.questions.length} игровых уровней</p>
-      </div>
-      <div class="row space-between">
-        <span class="small accent">Открыть конспект →</span>
-      </div>
-    `;
-    card.onclick = () => openNoteViewer(mod);
-    grid.appendChild(card);
+  $('#modules-grid').innerHTML = state.modules.map(m => `<div class="mod-card" data-id="${m.id}"><div><span class="badge">${m.subject}</span><h3>${m.title}</h3><p class="muted small" style="margin-top:6px">${m.notes.length} тезисов • ${m.questions.length} уровней</p></div><span class="small accent">Открыть конспект →</span></div>`).join('');
+  document.querySelectorAll('.mod-card').forEach(c => c.onclick = () => {
+    activeMod = state.modules.find(x => x.id === c.dataset.id);
+    $('#nv-tag').textContent = activeMod.subject; $('#nv-title').textContent = activeMod.title;
+    $('#nv-body').innerHTML = '<ul>' + activeMod.notes.map(n => `<li>${n}</li>`).join('') + '</ul>';
+    $('#note-viewer').classList.remove('hidden');
   });
 }
-
-function openNoteViewer(mod) {
-  activeMod = mod;
-  $('#nv-tag').textContent = mod.subject;
-  $('#nv-title').textContent = mod.title;
-  $('#nv-body').innerHTML = '<ul>' + mod.notes.map(n => `<li>${n}</li>`).join('') + '</ul>';
-  $('#note-viewer').classList.remove('hidden');
-  $('#note-viewer').scrollIntoView({ behavior: 'smooth' });
-}
-
 $('#btn-open-upload').onclick = () => $('#upload-panel').classList.remove('hidden');
 $('#btn-close-upload').onclick = () => $('#upload-panel').classList.add('hidden');
-
-$('#nv-copy').onclick = () => {
-  if (!activeMod) return;
-  navigator.clipboard.writeText(`${activeMod.title}\n\n` + activeMod.notes.map(n => `• ${n}`).join('\n'));
-  toast('Структурированный конспект скопирован для тетради');
-};
-
-$('#nv-start-arcade').onclick = () => {
-  document.querySelector('[data-tab="arcade"]').click();
-  if (activeMod) {
-    $('#arc-mod-select').value = activeMod.id;
-    startTetrisGame();
-  }
-};
-
-function parseLectureToModule(text) {
-  const clean = text.replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
-  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
-  const title = (lines[0] || 'Учебная лекция').replace(/^#+\s*/, '').slice(0, 50);
-
-  const sents = clean.replace(/\n+/g, ' ').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length >= 25 && s.length <= 230);
-  const pairs = [];
-  const used = new Set();
-
-  const rx = /(?:^|[.!?]\s+|\n)([А-ЯA-ZЁ0-9][а-яa-zёА-ЯA-ZЁ0-9\s()«»"/-]{2,36})\s*(?:[—–-]|\s+это\s+|:)\s+([^.!?\n]{14,110}[.!?]?)/g;
-  let m;
-  while ((m = rx.exec(clean)) !== null && pairs.length < 6) {
-    const term = m[1].replace(/^[\d.)•\-*\s]+/, '').trim();
-    const def = m[2].trim();
-    if (term.length >= 2 && !used.has(term.toLowerCase())) {
-      used.add(term.toLowerCase());
-      pairs.push({ term, def });
-    }
-  }
-
-  for (const s of sents) {
-    if (pairs.length >= 5) break;
-    const words = s.split(' ');
-    if (words.length >= 5) {
-      const term = words.slice(0, 2).join(' ').replace(/[,:;]$/, '');
-      const def = words.slice(2).join(' ').slice(0, 95);
-      if (term.length >= 3 && !used.has(term.toLowerCase())) {
-        used.add(term.toLowerCase());
-        pairs.push({ term, def });
-      }
-    }
-  }
-
-  while (pairs.length < 4) {
-    pairs.push({ term: `Тезис №${pairs.length + 1}`, def: sents[0] || clean.slice(0, 90) });
-  }
-
-  const questions = pairs.map((p, idx) => {
-    const distractors = pairs.filter((_, i) => i !== idx).map(x => x.def).sort(() => Math.random() - 0.5).slice(0, 3);
-    while (distractors.length < 3) distractors.push('Положение из смежного раздела дисциплины');
-    return {
-      id: 'q_' + Date.now() + '_' + idx,
-      topic: p.term,
-      q: `Что означает термин «${p.term}»?`,
-      a: p.def,
-      d: distractors
-    };
-  });
-
-  return {
-    id: 'mod_' + Date.now(),
-    subject: 'Загруженный курс',
-    title,
-    notes: pairs.map(p => `${p.term} — ${p.def}`),
-    questions
-  };
-}
+$('#nv-copy').onclick = () => { if (activeMod) { navigator.clipboard.writeText(activeMod.notes.join('\n')); toast('Конспект скопирован'); } };
+$('#nv-start-arcade').onclick = () => { document.querySelector('[data-tab="arcade"]').click(); if (activeMod) { $('#arc-mod-select').value = activeMod.id; startTet(); } };
 
 $('#btn-build-module').onclick = () => {
-  const txt = $('#source-text').value.trim();
-  if (txt.length < 100) return toast('Введите или загрузите текст лекции (от 100 символов)');
-  const newMod = parseLectureToModule(txt);
-  state.modules.unshift(newMod);
-  saveState();
-  renderModules();
-  $('#upload-panel').classList.add('hidden');
-  $('#source-text').value = '';
-  $('#file-status').textContent = '';
-  openNoteViewer(newMod);
-  toast('Учебный модуль и уровни 8-bit игры созданы');
-};
-
-// ---------- Вкладка 2: 8-BIT ТЕТРИС + КОСМИЧЕСКИЙ ИСТРЕБИТЕЛЬ ----------
-const tcv = $('#tetris-cv');
-const tcx = tcv.getContext('2d');
-const T_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
-const T_SHAPES = [
-  [[1,1,1,1]],
-  [[1,1],[1,1]],
-  [[0,1,0],[1,1,1]],
-  [[1,1,0],[0,1,1]],
-  [[1,0,0],[1,1,1]]
-];
-
-let tet = {
-  run: false,
-  raf: null,
-  qList: [],
-  qIdx: 0,
-  stack: [], // занятые ряды внизу стакана (каждый ряд 36px)
-  falling: null,
-  shipX: 210,
-  targetX: 210,
-  laser: null,
-  particles: [],
-  score: 0
-};
-
-function renderArcadeSetup() {
-  const sel = $('#arc-mod-select');
-  sel.innerHTML = state.modules.map(m => `<option value="${m.id}">${m.subject}: ${m.title}</option>`).join('');
-  drawTetris();
-}
-
-function stopTetris() {
-  tet.run = false;
-  cancelAnimationFrame(tet.raf);
-}
-
-$('#btn-arc-start').onclick = () => startTetrisGame();
-
-function startTetrisGame() {
-  const mod = state.modules.find(m => m.id === $('#arc-mod-select').value) || state.modules[0];
-  tet.qList = [...mod.questions].sort(() => Math.random() - 0.5);
-  tet.qIdx = 0;
-  tet.stack = [];
-  tet.laser = null;
-  tet.particles = [];
-  tet.score = 0;
-  tet.run = true;
-  $('#arc-score').textContent = 'СЧЁТ: 0 XP';
-  $('#arc-status-badge').textContent = '8-BIT ENGINE • ACTIVE';
-  spawnTetrisBlock();
-  tetrisLoop();
-}
-
-function spawnTetrisBlock() {
-  if (tet.qIdx >= tet.qList.length) {
-    tet.run = false;
-    $('#arc-term').textContent = 'ПОБЕДА! ВСЕ БЛОКИ УНИЧТОЖЕНЫ';
-    $('#arc-btns').innerHTML = `<div class="feedback">Отличный результат! Заработано +${tet.score} XP. Все термины модуля закреплены.</div>`;
-    $('#arc-status-badge').textContent = 'STAGE CLEAR';
-    drawTetris();
-    return;
-  }
-
-  const item = tet.qList[tet.qIdx];
-  const col = Math.floor(Math.random() * 3); // 3 колонки в стакане
-  const xPos = 45 + col * 115;
-  tet.falling = {
-    x: xPos,
-    y: -50,
-    w: 100,
-    h: 44,
-    speed: 0.42 + tet.qIdx * 0.06,
-    color: T_COLORS[tet.qIdx % T_COLORS.length],
-    shape: T_SHAPES[tet.qIdx % T_SHAPES.length],
-    item
+  const txt = $('#source-text').value.trim(); if (txt.length < 100) return toast('Минимум 100 символов');
+  const title = (txt.split('\n')[0] || 'Учебная лекция').slice(0, 48);
+  const sents = txt.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(s => s.length > 20 && s.length < 220);
+  const pairs = [], rx = /([А-ЯA-ZЁ0-9][а-яa-zёА-ЯA-ZЁ0-9\s()-]{2,32})\s*(?:[—–-]|\s+это\s+|:)\s+([^.!?]{12,95}[.!?]?)/g;
+  let m; while ((m = rx.exec(txt)) && pairs.length < 5) pairs.push({ term: m[1].trim(), def: m[2].trim() });
+  for (let s of sents) { if (pairs.length >= 5) break; const w = s.split(' '); if (w.length > 4) pairs.push({ term: w.slice(0, 2).join(' '), def: w.slice(2).join(' ').slice(0, 85) }); }
+  while (pairs.length < 4) pairs.push({ term: `Тезис ${pairs.length + 1}`, def: sents[0] || txt.slice(0, 80) });
+  const mod = {
+    id: 'm_' + Date.now(), subject: 'Загруженный курс', title,
+    notes: pairs.map(p => `${p.term} — ${p.def}`),
+    questions: pairs.map((p, i) => ({ id: 'q_' + Date.now() + i, topic: p.term, q: `Что означает «${p.term}»?`, a: p.def, d: pairs.filter((_, j) => j !== i).map(x => x.def).slice(0, 3) }))
   };
+  state.modules.unshift(mod); save(); renderModules(); $('#upload-panel').classList.add('hidden'); toast('Модуль создан');
+};
 
-  $('#arc-term').textContent = item.topic;
-  const opts = [item.a, ...item.d].sort(() => Math.random() - 0.5);
-  const box = $('#arc-btns');
-  box.innerHTML = '';
-
-  opts.forEach(opt => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opt-btn';
-    b.textContent = opt;
-    b.onclick = () => handleTetrisAnswer(b, opt === item.a, item);
-    box.appendChild(b);
-  });
+// 8-bit Тетрис-Баттл
+const tcv = $('#tetris-cv'), tcx = tcv.getContext('2d');
+$('#btn-arc-start').onclick = startTet;
+function startTet() {
+  const mod = state.modules.find(m => m.id === $('#arc-mod-select').value) || state.modules[0];
+  tet = { run: true, raf: 0, list: [...mod.questions].sort(() => Math.random() - 0.5), idx: 0, stack: [], cur: null, sx: 210, tx: 210, laser: null, pts: [], sc: 0 };
+  $('#arc-score').textContent = 'СЧЁТ: 0 XP'; spawnTet(); loopTet();
 }
-
-function handleTetrisAnswer(btn, isRight, item) {
-  if (!tet.run || !tet.falling) return;
-  document.querySelectorAll('#arc-btns .opt-btn').forEach(b => (b.disabled = true));
-
-  if (isRight) {
-    btn.classList.add('ok');
-    tet.targetX = tet.falling.x + tet.falling.w / 2;
-    tet.laser = { x: tet.targetX, y: 390, targetY: tet.falling.y + 22, color: '#22d3ee' };
-    play8Bit(680, 'square', 0.14, 180);
-
-    // Взрыв пиксельного блока
-    for (let i = 0; i < 24; i++) {
-      tet.particles.push({
-        x: tet.targetX,
-        y: tet.falling.y + 22,
-        vx: (Math.random() - 0.5) * 8,
-        vy: (Math.random() - 0.5) * 8,
-        life: 24,
-        color: tet.falling.color
-      });
-    }
-
-    tet.score += 50;
-    state.xp += 50;
-    state.correctTotal++;
-    state.answeredTotal++;
-    state.gaps = state.gaps.filter(g => g.id !== item.id);
-    saveState();
-    $('#arc-score').textContent = `СЧЁТ: ${tet.score} XP`;
-
-    tet.falling = null;
-    tet.qIdx++;
-    setTimeout(() => { if (tet.run) spawnTetrisBlock(); }, 420);
-  } else {
-    btn.classList.add('err');
-    play8Bit(140, 'sawtooth', 0.25, 45);
-    state.answeredTotal++;
-    if (!state.gaps.some(g => g.id === item.id)) state.gaps.push(item);
-    saveState();
-    toast(`Ошибка! Блок «${item.topic}» падает быстрее и добавлен в пробелы`);
-    if (tet.falling) tet.falling.speed += 1.4;
-  }
+function spawnTet() {
+  if (tet.idx >= tet.list.length) { tet.run = false; $('#arc-term').textContent = 'ПОБЕДА! ВСЕ БЛОКИ СБИТЫ'; $('#arc-btns').innerHTML = `<div class="feedback">Заработано +${tet.sc} XP!</div>`; drawTet(); return; }
+  const it = tet.list[tet.idx], cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+tet.cur = { x: 45 + Math.floor(Math.random() * 3) * 115, y: -45, w: 100, h: 42, sp: 0.45 + tet.idx * 0.05, cl: cols[tet.idx % 5], it };
+$('#arc-term').textContent = it.topic;
+const opts = [it.a, ...it.d].sort(() => Math.random() - 0.5);
+$('#arc-btns').innerHTML = '';
+opts.forEach(o => {
+const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = o;
+b.onclick = () => {
+if (!tet.run || !tet.cur) return;
+document.querySelectorAll('#arc-btns .opt-btn').forEach(x => x.disabled = true);
+if (o === it.a) {
+b.classList.add('ok'); tet.tx = tet.cur.x + 50; tet.laser = { x: tet.tx, y: 390, ty: tet.cur.y + 20 };
+for (let i = 0; i < 20; i++) tet.pts.push({ x: tet.tx, y: tet.cur.y + 20, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, l: 22, cl: tet.cur.cl });
+tet.sc += 50; state.xp += 50; state.correct++; state.total++; state.gaps = state.gaps.filter(g => g.id !== it.id); save();
+$('#arc-score').textContent = СЧЁТ: ${tet.sc} XP; tet.cur = null; tet.idx++;
+setTimeout(() => { if (tet.run) spawnTet(); }, 400);
+} else {
+b.classList.add('err'); state.total++; if (!state.gaps.some(g => g.id === it.id)) state.gaps.push(it); save();
+toast('Ошибка! Блок ускорился'); if (tet.cur) tet.cur.sp += 1.4;
 }
-
-function drawTetris() {
-  tcx.fillStyle = '#05070c';
-  tcx.fillRect(0, 0, 420, 460);
-
-  // Пиксельная сетка стакана Тетриса
-  tcx.strokeStyle = '#111827';
-  tcx.lineWidth = 1;
-  for (let gx = 20; gx <= 400; gx += 20) {
-    tcx.beginPath(); tcx.moveTo(gx, 0); tcx.lineTo(gx, 410); tcx.stroke();
-  }
-  for (let gy = 0; gy <= 410; gy += 20) {
-    tcx.beginPath(); tcx.moveTo(20, gy); tcx.lineTo(400, gy); tcx.stroke();
-  }
-
-  // Стенки стакана
-  tcx.strokeStyle = '#334155';
-  tcx.lineWidth = 3;
-  tcx.strokeRect(20, 2, 380, 408);
-
-  // Упавшие ряды блоков внизу стакана
-  tet.stack.forEach((row, idx) => {
-    const sy = 408 - (idx + 1) * 38;
-    for (let bx = 24; bx < 394; bx += 37) {
-      tcx.fillStyle = row.color;
-      tcx.fillRect(bx, sy + 2, 34, 34);
-      tcx.fillStyle = 'rgba(255,255,255,0.22)';
-      tcx.fillRect(bx, sy + 2, 34, 5);
-    }
-    tcx.fillStyle = '#05070c';
-    tcx.font = 'bold 11px monospace';
-    tcx.textAlign = 'center';
-    tcx.fillText(row.topic.toUpperCase(), 210, sy + 23);
-  });
-
-  // Падающий 8-bit тетрис-блок с термином
-  if (tet.falling) {
-    const f = tet.falling;
-    tcx.fillStyle = f.color;
-    tcx.fillRect(f.x, f.y, f.w, f.h);
-    tcx.fillStyle = 'rgba(255,255,255,0.3)';
-    tcx.fillRect(f.x, f.y, f.w, 6);
-    tcx.strokeStyle = '#0f172a';
-    tcx.lineWidth = 2;
-    tcx.strokeRect(f.x, f.y, f.w, f.h);
-
-    tcx.fillStyle = '#ffffff';
-    tcx.font = 'bold 12px monospace';
-    tcx.textAlign = 'center';
-    tcx.fillText(f.item.topic.slice(0, 14), f.x + f.w / 2, f.y + 27);
-  }
-
-  // Лазерный луч
-  if (tet.laser) {
-    tcx.fillStyle = tet.laser.color;
-    tcx.fillRect(tet.laser.x - 3, tet.laser.targetY, 6, tet.laser.y - tet.laser.targetY);
-    tcx.fillStyle = '#ffffff';
-    tcx.fillRect(tet.laser.x - 1, tet.laser.targetY, 2, tet.laser.y - tet.laser.targetY);
-  }
-
-  // Пиксельный истребитель внизу под стаканом
-  tet.shipX += (tet.targetX - tet.shipX) * 0.25;
-  const sx = tet.shipX;
-  const sy = 438;
-  tcx.fillStyle = '#38bdf8';
-tcx.fillRect(sx - 3, sy - 18, 6, 8);
-tcx.fillRect(sx - 10, sy - 10, 20, 8);
-tcx.fillRect(sx - 20, sy - 2, 40, 8);
-tcx.fillStyle = '#f59e0b';
-tcx.fillRect(sx - 6, sy + 6, 12, 4 + Math.random() * 4);
-// Частицы взрыва
-tet.particles.forEach(p => {
-tcx.fillStyle = p.color;
-tcx.fillRect(p.x, p.y, 5, 5);
+};
+$('#arc-btns').appendChild(b);
 });
 }
-function tetrisLoop() {
+function drawTet() {
+tcx.fillStyle = '#05070c'; tcx.fillRect(0, 0, 420, 460);
+tcx.strokeStyle = '#334155'; tcx.lineWidth = 2; tcx.strokeRect(20, 2, 380, 408);
+tet.stack.forEach((r, i) => {
+const y = 408 - (i + 1) * 36; tcx.fillStyle = r.cl; tcx.fillRect(24, y + 2, 372, 32);
+tcx.fillStyle = '#05070c'; tcx.font = 'bold 11px monospace'; tcx.textAlign = 'center'; tcx.fillText(r.topic.toUpperCase(), 210, y + 22);
+});
+if (tet.cur) {
+const f = tet.cur; tcx.fillStyle = f.cl; tcx.fillRect(f.x, f.y, f.w, f.h);
+tcx.fillStyle = '#fff'; tcx.font = 'bold 12px monospace'; tcx.textAlign = 'center'; tcx.fillText(f.it.topic.slice(0, 13), f.x + 50, f.y + 25);
+}
+if (tet.laser) { tcx.fillStyle = '#22d3ee'; tcx.fillRect(tet.laser.x - 2, tet.laser.ty, 4, tet.laser.y - tet.laser.ty); }
+tet.sx += (tet.tx - tet.sx) * 0.25;
+tcx.fillStyle = '#38bdf8'; tcx.fillRect(tet.sx - 18, 434, 36, 10); tcx.fillRect(tet.sx - 6, 424, 12, 10);
+tet.pts.forEach(p => { tcx.fillStyle = p.cl; tcx.fillRect(p.x, p.y, 4, 4); });
+}
+function loopTet() {
 if (!tet.run) return;
-if (tet.laser) {
-tet.laser.y -= 28;
-if (tet.laser.y <= tet.laser.targetY) tet.laser = null;
-}
-tet.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life--; });
-tet.particles = tet.particles.filter(p => p.life > 0);
-if (tet.falling) {
-tet.falling.y += tet.falling.speed;
-const floorY = 408 - tet.stack.length * 38;
-if (tet.falling.y + tet.falling.h >= floorY) {
-// Блок упал на дно стакана
-tet.stack.push({ topic: tet.falling.item.topic, color: tet.falling.color });
-play8Bit(110, 'square', 0.2, 60);
-if (!state.gaps.some(g => g.id === tet.falling.item.id)) state.gaps.push(tet.falling.item);
-saveState();
-if (tet.stack.length >= 6) {
-tet.run = false;
-$('#arc-term').textContent = 'СТАКАН ЗАПОЛНЕН (GAME OVER)';
-$('#arc-btns').innerHTML = <div class="feedback">Блоки достигли верха. Проработайте пробелы во вкладке «Симулятор РК» и попробуйте снова.</div>;
-$('#arc-status-badge').textContent = 'GAME OVER';
-drawTetris();
-return;
-}
-tet.qIdx++;
-spawnTetrisBlock();
+if (tet.laser) { tet.laser.y -= 25; if (tet.laser.y <= tet.laser.ty) tet.laser = null; }
+tet.pts.forEach(p => { p.x += p.vx; p.y += p.vy; p.l--; }); tet.pts = tet.pts.filter(p => p.l > 0);
+if (tet.cur) {
+tet.cur.y += tet.cur.sp;
+if (tet.cur.y + tet.cur.h >= 408 - tet.stack.length * 36) {
+tet.stack.push({ topic: tet.cur.it.topic, cl: tet.cur.cl });
+if (!state.gaps.some(g => g.id === tet.cur.it.id)) state.gaps.push(tet.cur.it); save();
+if (tet.stack.length >= 6) { tet.run = false; $('#arc-term').textContent = 'СТАКАН ЗАПОЛНЕН'; drawTet(); return; }
+tet.idx++; spawnTet();
 }
 }
-drawTetris();
-if (tet.run) tet.raf = requestAnimationFrame(tetrisLoop);
+drawTet(); if (tet.run) tet.raf = requestAnimationFrame(loopTet);
 }
-const actx = new (window.AudioContext || window.webkitAudioContext)();
-function play8Bit(freq, type, dur, slide) {
-try {
-if (actx.state === 'suspended') actx.resume();
-const o = actx.createOscillator(), g = actx.createGain();
-o.type = type;
-o.frequency.setValueAtTime(freq, actx.currentTime);
-if (slide) o.frequency.exponentialRampToValueAtTime(slide, actx.currentTime + dur);
-g.gain.setValueAtTime(0.07, actx.currentTime);
-g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-o.connect(g); g.connect(actx.destination);
-o.start(); o.stop(actx.currentTime + dur);
-} catch {}
-}
-// ---------- Вкладка 3: Адаптивный симулятор РК и банк пробелов ----------
-let examQueue = [];
-let examIdx = 0;
-let examCorrect = 0;
-let examErrors = 0;
-let isGapDrill = false;
-
+// Симулятор РК и пробелы
 function renderExamSetup() {
-  const sel = $('#exam-module-select');
-  sel.innerHTML = state.modules.map(m => `<option value="${m.id}">${m.subject}: ${m.title}</option>`).join('');
-
-  const gapsCard = $('#gaps-card');
-  if (state.gaps.length > 0) {
-    gapsCard.classList.remove('hidden');
-    $('#gaps-list').innerHTML = state.gaps
-      .map(g => `<div class="gap-item"><strong>Тема: ${g.topic}</strong> — <span class="muted">${g.q}</span></div>`)
-      .join('');
-  } else {
-    gapsCard.classList.add('hidden');
-  }
+$('#exam-module-select').innerHTML = state.modules.map(m => <option value="${m.id}">${m.title}</option>).join('');
+$('#gaps-card').classList.toggle('hidden', !state.gaps.length);
+$('#gaps-list').innerHTML = state.gaps.map(g => <div class="gap-item"><strong>${g.topic}</strong> — ${g.q}</div>).join('');
 }
-
-$('#btn-run-exam').onclick = () => {
-  const mod = state.modules.find(m => m.id === $('#exam-module-select').value) || state.modules[0];
-  startExam(mod.questions, false);
+$('#btn-run-exam').onclick = () => startExam((state.modules.find(m => m.id === $('#exam-module-select').value) || state.modules[0]).questions, false);
+$('#btn-drill-gaps').onclick = () => { if (state.gaps.length) startExam([...state.gaps], true); };
+function startExam(qs, d) {
+drill = d; eq = [...qs].sort(() => Math.random() - 0.5); ei = 0; ec = 0; ee = 0;
+$('#exam-summary').classList.add('hidden'); $('#exam-runner').classList.remove('hidden'); showQ();
+}
+function showQ() {
+const it = eq[ei]; $('#ex-progress').textContent = Вопрос ${ei + 1} из ${eq.length}; $('#ex-question').textContent = it.q;
+$('#ex-feedback').classList.add('hidden'); $('#ex-next').classList.add('hidden');
+$('#ex-options').innerHTML = '';
+[it.a, ...it.d].sort(() => Math.random() - 0.5).forEach(o => {
+const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = o;
+b.onclick = () => {
+document.querySelectorAll('#ex-options .opt-btn').forEach(x => { x.disabled = true; if (x.textContent === it.a) x.classList.add('ok'); });
+state.total++; $('#ex-feedback').classList.remove('hidden');
+if (o === it.a) { ec++; state.correct++; state.xp += 35; state.gaps = state.gaps.filter(g => g.id !== it.id); $('#ex-feedback').textContent = 'Верно! Тема подтверждена.'; }
+else { b.classList.add('err'); ee++; if (!state.gaps.some(g => g.id === it.id)) state.gaps.push(it); $('#ex-feedback').textContent = 'Ошибка. Добавлено в Банк пробелов.'; }
+save(); $('#ex-next').classList.remove('hidden');
 };
-
-$('#btn-drill-gaps').onclick = () => {
-  if (!state.gaps.length) return;
-  startExam([...state.gaps], true);
-};
-
-function startExam(questions, drillMode) {
-  isGapDrill = drillMode;
-  examQueue = [...questions].sort(() => Math.random() - 0.5);
-  examIdx = 0;
-  examCorrect = 0;
-  examErrors = 0;
-
-  $('#exam-summary').classList.add('hidden');
-  $('#exam-runner').classList.remove('hidden');
-  $('#ex-mode-badge').textContent = drillMode ? 'Режим: Закрытие пробелов' : 'Режим: Контроль РК';
-  renderQuestion();
+$('#ex-options').appendChild(b);
+});
 }
-
-function renderQuestion() {
-  const item = examQueue[examIdx];
-  $('#ex-progress').textContent = `Вопрос ${examIdx + 1} из ${examQueue.length}`;
-  $('#ex-question').textContent = item.q;
-  $('#ex-feedback').classList.add('hidden');
-  $('#ex-next').classList.add('hidden');
-
-  const opts = [item.a, ...item.d].sort(() => Math.random() - 0.5);
-  const box = $('#ex-options');
-  box.innerHTML = '';
-
-  opts.forEach(optText => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opt-btn';
-    b.textContent = optText;
-    b.onclick = () => handleAnswer(b, optText === item.a, item);
-    box.appendChild(b);
-  });
-}
-
-function handleAnswer(btn, isRight, item) {
-  document.querySelectorAll('#ex-options .opt-btn').forEach(b => {
-    b.disabled = true;
-    if (b.textContent === item.a) b.classList.add('ok');
-  });
-
-  state.answeredTotal++;
-  const fb = $('#ex-feedback');
-  fb.classList.remove('hidden');
-
-  if (isRight) {
-    examCorrect++;
-    state.correctTotal++;
-    state.xp += 35;
-    state.gaps = state.gaps.filter(g => g.id !== item.id);
-    fb.textContent = isGapDrill
-      ? `Верно! Пробел по теме «${item.topic}» закрыт и удалён из списка долгов.`
-      : `Верно! Тема «${item.topic}» подтверждена (+35 XP).`;
-  } else {
-    btn.classList.add('err');
-    examErrors++;
-    if (!state.gaps.some(g => g.id === item.id)) {
-      state.gaps.push(item);
-    }
-    fb.textContent = `Ошибка. Вопрос по теме «${item.topic}» добавлен в Банк пробелов для повторной отработки.`;
-  }
-
-  saveState();
-  $('#ex-next').classList.remove('hidden');
-}
-
 $('#ex-next').onclick = () => {
-  examIdx++;
-  if (examIdx < examQueue.length) {
-    renderQuestion();
-  } else {
-    finishExam();
-  }
+ei++; if (ei < eq.length) return showQ();
+$('#exam-runner').classList.add('hidden'); $('#exam-summary').classList.remove('hidden');
+const pct = Math.round((ec / eq.length) * 100);
+$('#sum-score').textContent = ${pct}%; $('#sum-ok').textContent = ec; $('#sum-err').textContent = ee;
+$('#sum-verdict').textContent = pct >= 70 ? 'Допуск к РК подтверждён (70%+).' : 'Рекомендуется закрыть пробелы.';
+state.gradebook.unshift({ name: state.user, module: 'Контроль РК', score: pct, status: pct >= 70 ? 'Допущен' : 'Закрывает пробелы' });
+save(); renderExamSetup();
 };
-
-function finishExam() {
-  $('#exam-runner').classList.add('hidden');
-  $('#exam-summary').classList.remove('hidden');
-
-  const pct = Math.round((examCorrect / examQueue.length) * 100);
-  $('#sum-score').textContent = `${pct}%`;
-  $('#sum-ok').textContent = examCorrect;
-  $('#sum-err').textContent = examErrors;
-
-  $('#sum-verdict').textContent = pct >= 70
-    ? 'Уровень готовности соответствует допуску к рубежному контролю (70%+).'
-    : 'Обнаружены критические пробелы в знаниях. Рекомендуется запустить отработку слабых тем.';
-
-  const modTitle = ($('#exam-module-select').selectedOptions[0]?.textContent || 'Контроль знаний').split(': ').pop();
-  const existingIdx = state.gradebook.findIndex(r => r.name === state.user);
-  const record = {
-    name: state.user,
-    module: modTitle,
-    score: pct,
-    status: pct >= 70 ? 'Допущен' : 'Закрывает пробелы'
-  };
-  if (existingIdx >= 0) state.gradebook[existingIdx] = record;
-  else state.gradebook.unshift(record);
-
-  saveState();
-  renderExamSetup();
+$('#btn-retry-exam').onclick = () => { $('#exam-summary').classList.add('hidden'); renderExamSetup(); };
+// Кабинет преподавателя и рейтинг
+function renderTeacher() {
+$('#invite-link').value = window.location.href.split('?')[0] + '?group=IS-21';
+$('#heatmap-list').innerHTML = [{ t: 'Isolation транзакций', p: 64 }, { t: 'Инфляция издержек', p: 48 }].map(w => <div class="hm-row"><div class="row space-between"><strong>${w.t}</strong><span class="warn mono">${w.p}% ошибок</span></div><div class="hm-bar"><div class="hm-fill" style="width:${w.p}%"></div></div></div>).join('');
+$('#gradebook-body').innerHTML = state.gradebook.map(r => <tr><td><strong>${r.name}</strong></td><td class="muted">${r.module}</td><td class="mono ok">${r.score}%</td><td>${r.status}</td></tr>).join('');
 }
-
-$('#btn-retry-exam').onclick = () => {
-  $('#exam-summary').classList.add('hidden');
-  renderExamSetup();
-};
-
-// ---------- Вкладка 4: Кабинет преподавателя (B2B аналитика и CSV) ----------
-function renderTeacherView() {
-  const baseUrl = window.location.href.split('?')[0];
-  $('#invite-link').value = `${baseUrl}?group=IS-21&invite=rk1`;
-
-  const weakTopics = [
-    { topic: 'Isolation (Уровни изоляции транзакций)', errRate: 64 },
-    { topic: 'Инфляция издержек vs Инфляция спроса', errRate: 48 },
-    { topic: 'Durability и журналирование WAL', errRate: 35 }
-  ];
-
-  if (state.gaps.length > 0) {
-    weakTopics.unshift({ topic: `${state.gaps[0].topic} (активный пробел группы)`, errRate: 72 });
-  }
-
-  $('#heatmap-list').innerHTML = weakTopics.map(w => `
-    <div class="hm-row">
-      <div class="row space-between">
-        <strong>${w.topic}</strong>
-        <span class="warn mono">${w.errRate}% ошибок в группе</span>
-      </div>
-      <div class="hm-bar"><div class="hm-fill" style="width:${w.errRate}%"></div></div>
-    </div>
-  `).join('');
-
-  $('#gradebook-body').innerHTML = state.gradebook.map(r => `
-    <tr>
-      <td><strong>${r.name}</strong></td>
-      <td class="muted">${r.module}</td>
-      <td class="mono ${r.score >= 70 ? 'ok' : 'warn'}">${r.score}%</td>
-      <td>${r.status}</td>
-    </tr>
-  `).join('');
-}
-
-$('#btn-copy-invite').onclick = () => {
-  navigator.clipboard.writeText($('#invite-link').value);
-  toast('Ссылка-приглашение для группы скопирована');
-};
-
+$('#btn-copy-invite').onclick = () => { navigator.clipboard.writeText($('#invite-link').value); toast('Ссылка скопирована'); };
 $('#btn-export-csv').onclick = () => {
-  const rows = [['Студент', 'Дисциплина / Модуль', 'Результат (%)', 'Статус допуска']];
-  state.gradebook.forEach(r => rows.push([r.name, r.module, r.score, r.status]));
-  const csvContent = '\uFEFF' + rows.map(e => e.join(';')).join('\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'vedomost_synapse_lms.csv';
-  link.click();
-  toast('Ведомость успеваемости скачана (.CSV для Excel)');
+const csv = '\uFEFFСтудент;Модуль;Результат;Статус\n' + state.gradebook.map(r => ${r.name};${r.module};${r.score}%;${r.status}).join('\n');
+const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'vedomost.csv'; a.click();
 };
-
-// ---------- Вкладка 5: Академический рейтинг ----------
-function renderRatingView() {
-  const board = [
-    { name: 'Аружан Серикбай (ИС-21)', xp: 480, acc: 94 },
-    { name: state.user, xp: state.xp, acc: state.answeredTotal ? Math.round((state.correctTotal / state.answeredTotal) * 100) : 84, isMe: true },
-    { name: 'Мадина Омарова (ИС-21)', xp: 340, acc: 88 },
-    { name: 'Данияр Касымов (ИС-21)', xp: 210, acc: 78 },
-    { name: 'Ернар Тлеубергенов (ИС-21)', xp: 140, acc: 62 }
-  ].sort((a, b) => b.xp - a.xp);
-
-  $('#leaderboard-list').innerHTML = board.map((u, idx) => `
-    <div class="lb-row ${u.isMe ? 'me' : ''}">
-      <div class="row">
-        <span class="mono muted">#${idx + 1}</span>
-        <strong>${u.name}</strong>
-      </div>
-      <div class="row">
-        <span class="muted small">Точность: ${u.acc}%</span>
-        <span class="mono accent">${u.xp} XP</span>
-      </div>
-    </div>
-  `).join('');
+function renderRating() {
+const list = [{ n: 'Аружан Серикбай', x: 480 }, { n: state.user, x: state.xp, me: 1 }, { n: 'Мадина Омарова', x: 340 }].sort((a, b) => b.x - a.x);
+$('#leaderboard-list').innerHTML = list.map((u, i) => <div class="lb-row ${u.me ? 'me' : ''}"><div class="row"><span class="mono muted">#${i + 1}</span><strong>${u.n}</strong></div><span class="mono accent">${u.x} XP</span></div>).join('');
 }
-
-// Инициализация
-updateKPI();
-renderModules();
+save(); renderModules();
