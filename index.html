@@ -3,126 +3,221 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synapse Arcade</title>
+  <title>SYNAPSE LMS — Адаптивная подготовка и аналитика знаний</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span>SYNAPSE<span class="acc">.ARCADE</span></span>
-    </div>
-    <div id="u-bar" class="row hidden">
-      <span class="pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <b id="u-name"></b>
-      </span>
-      <span class="pill"><b id="u-xp">0</b> XP</span>
-      <span id="u-hp" class="hp-row"></span>
-      <button type="button" id="b-out" class="btn g">Выйти</button>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <!-- ВХОД В АККАУНТ -->
-    <section id="v-auth" class="box auth">
-      <h2>Вход в учебный профиль</h2>
-      <p class="muted small">Сохраняйте конспекты из PDF/DOCX и игровой прогресс.</p>
-      <input id="in-log" placeholder="Логин (например: Alikhan)" />
-      <input id="in-pas" type="password" placeholder="Пароль" />
-      <button type="button" id="b-in" class="btn p full">Войти / Создать аккаунт</button>
-      <button type="button" id="b-guest" class="btn g full">Войти как Гость (1 клик)</button>
-    </section>
-
-    <!-- ЛИЧНЫЙ КАБИНЕТ И ЗАГРУЗКА -->
-    <section id="v-hub" class="hidden">
-      <div id="sav-box" class="box hidden">
-        <div class="muted small">СОХРАНЁННЫЕ КОНСПЕКТЫ:</div>
-        <div id="sav-list" class="saved"></div>
-      </div>
-
-      <div class="box">
-        <h2>Новый конспект и игра</h2>
-        <div class="drop">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" style="margin-bottom:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
-          <p>Загрузите <b>.pdf</b>, <b>.docx</b> или <b>.txt</b></p>
-          <label for="f-in" class="btn" style="margin-top:10px">Выбрать файл</label>
-          <input id="f-in" type="file" accept=".pdf,.docx,.txt" style="display:none" />
-          <div id="f-st" class="small" style="color:var(--ok);margin-top:8px"></div>
-        </div>
-        <textarea id="txt" placeholder="Или вставьте текст лекции (от 100 символов)..."></textarea>
-        <button type="button" id="b-gen" class="btn p full">Создать конспект и запустить игру</button>
-        <div class="row" style="margin-top:14px">
-          <span class="muted small">Демо-лекции:</span>
-          <button type="button" class="btn g" data-d="db">Базы данных (ACID)</button>
-          <button type="button" class="btn g" data-d="ec">Экономика</button>
+  <div class="app-shell">
+    <!-- БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ (SAAS SIDEBAR) -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-mark">S</span>
+        <div>
+          <div class="logo-title">SYNAPSE <span>LMS</span></div>
+          <div class="logo-sub">Adaptive EdTech</div>
         </div>
       </div>
-    </section>
 
-    <!-- РАБОЧАЯ ЗОНА: КОНСПЕКТ + 3D-КАРТОЧКИ + АРКАДА -->
-    <section id="v-ws" class="hidden">
-      <div class="row" style="margin-bottom:12px">
-        <h2 id="ws-t">Тема</h2>
-        <button type="button" id="b-back" class="btn g">Назад к файлам</button>
-      </div>
+      <nav class="nav-menu">
+        <button type="button" class="nav-btn active" data-tab="modules">Мои модули</button>
+        <button type="button" class="nav-btn" data-tab="exam">Симулятор РК и пробелы</button>
+        <button type="button" class="nav-btn" data-tab="teacher">Кабинет преподавателя</button>
+        <button type="button" class="nav-btn" data-tab="rating">Рейтинг группы</button>
+      </nav>
 
-      <div class="box">
-        <div class="row">
-          <h3>1. Конспект для тетради</h3>
-          <button type="button" id="b-copy" class="btn">Копировать</button>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-role" id="sb-role">Студент • ИС-21</div>
+          <div class="user-name" id="sb-user">Алихан (Гость)</div>
+          <div class="readiness-bar">
+            <div class="readiness-fill" id="sb-bar" style="width: 35%"></div>
+          </div>
+          <div class="readiness-meta">Готовность к РК: <strong id="sb-pct">35%</strong></div>
         </div>
-        <div id="ws-notes" class="notes"></div>
+        <button type="button" id="btn-switch-user" class="btn ghost full small-btn">Сменить профиль</button>
       </div>
+    </aside>
 
-      <div class="box">
-        <div class="row">
-          <h3>2. 3D-Карточки</h3>
-          <span id="fc-cnt" class="muted small">1/5</span>
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="main-area">
+      <!-- ВЕРХНЯЯ ПАНЕЛЬ МЕТРИК -->
+      <header class="kpi-strip">
+        <div class="kpi-box">
+          <span class="kpi-lbl">Освоено тем</span>
+          <strong class="kpi-val" id="kpi-modules">2</strong>
         </div>
-        <div id="fc" class="flip">
-          <div class="flip-in">
-            <div class="face">
-              <small class="muted">ТЕРМИН</small>
-              <p id="fc-q" style="margin-top:8px;font-weight:700"></p>
+        <div class="kpi-box">
+          <span class="kpi-lbl">Индекс точности</span>
+          <strong class="kpi-val accent" id="kpi-acc">84%</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-lbl">Активные пробелы</span>
+          <strong class="kpi-val warn" id="kpi-gaps">0</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-lbl">Рейтинг (XP)</span>
+          <strong class="kpi-val ok" id="kpi-xp">250</strong>
+        </div>
+      </header>
+
+      <!-- ВКЛАДКА 1: МОДУЛИ И КОНСПЕКТЫ -->
+      <section id="tab-modules" class="tab-view">
+        <div class="sec-header">
+          <div>
+            <h1>Учебные модули и конспекты</h1>
+            <p class="muted">Загрузите силлабус или лекцию (.pdf, .docx, .txt) — система сформирует структурированный конспект и адаптивный тест.</p>
+          </div>
+          <button type="button" id="btn-open-upload" class="btn primary">+ Загрузить лекцию</button>
+        </div>
+
+        <!-- ФОРМА ЗАГРУЗКИ (СКРЫТА ПО УМОЛЧАНИЮ) -->
+        <div id="upload-panel" class="card hidden">
+          <div class="row space-between">
+            <h3>Создание нового учебного модуля</h3>
+            <button type="button" id="btn-close-upload" class="btn ghost small-btn">Закрыть</button>
+          </div>
+          <div class="drop-area">
+            <p>Выберите файл лекции <strong>.pdf</strong>, <strong>.docx</strong> или <strong>.txt</strong></p>
+            <label for="file-input" class="btn" style="margin-top:10px">Выбрать файл с устройства</label>
+            <input type="file" id="file-input" accept=".pdf,.docx,.txt" style="display:none" />
+            <div id="file-status" class="status-text"></div>
+          </div>
+          <textarea id="source-text" placeholder="Или вставьте текст лекции вручную (от 100 символов)..."></textarea>
+          <button type="button" id="btn-build-module" class="btn primary full">Сформировать конспект и базу вопросов</button>
+        </div>
+
+        <!-- СПИСОК МОДУЛЕЙ -->
+        <div id="modules-grid" class="modules-grid"></div>
+
+        <!-- ПРОСМОТР КОНСПЕКТА ВЫБРАННОГО МОДУЛЯ -->
+        <div id="note-viewer" class="card hidden" style="margin-top:20px">
+          <div class="row space-between">
+            <div>
+              <span class="badge" id="nv-tag">Дисциплина</span>
+              <h2 id="nv-title">Название лекции</h2>
             </div>
-            <div class="face back">
-              <small style="color:var(--ok)">ОТВЕТ</small>
-              <p id="fc-a" style="margin-top:8px;font-weight:600"></p>
+            <div class="row">
+              <button type="button" id="nv-copy" class="btn small-btn">Скопировать в тетрадь</button>
+              <button type="button" id="nv-start-exam" class="btn primary small-btn">Пройти контроль знаний</button>
             </div>
           </div>
+          <div id="nv-body" class="note-sheet"></div>
         </div>
-        <div class="row">
-          <button type="button" id="fc-p" class="btn g">Назад</button>
-          <button type="button" id="fc-f" class="btn">Перевернуть</button>
-          <button type="button" id="fc-n" class="btn p">Далее</button>
-        </div>
-      </div>
+      </section>
 
-      <div class="box">
-        <div class="row">
-          <h3>3. Экзамен-Баттл (Аркада 90-х)</h3>
-          <b id="w-lbl" style="color:var(--a)">Волна 1</b>
-        </div>
-        <div id="q-ban" class="q-ban">Нажмите Старт</div>
-        <div class="c-wrap">
-          <canvas id="cv" width="740" height="380"></canvas>
-          <div id="ov" class="ov">
-            <div id="ov-badge" class="ov-badge">SPACE INVADERS • STUDY EDITION</div>
-            <p id="ov-m">Стрелки Влево / Вправо (или палец) и Пробел — сбей захватчика с правильным ответом.</p>
-            <button type="button" id="b-play" class="btn p">ЗАПУСТИТЬ ИГРУ</button>
+      <!-- ВКЛАДКА 2: АДАПТИВНЫЙ СИМУЛЯТОР РК И БАНК ПРОБЕЛОВ -->
+      <section id="tab-exam" class="tab-view hidden">
+        <div class="sec-header">
+          <div>
+            <h1>Адаптивный контроль знаний (РК)</h1>
+            <p class="muted">Алгоритм выявляет слабые места и повторно тестирует только те темы, где допущены ошибки.</p>
+          </div>
+          <div class="row">
+            <select id="exam-module-select" class="select-input"></select>
+            <button type="button" id="btn-run-exam" class="btn primary">Начать тест</button>
           </div>
         </div>
-        <div class="mob">
-          <button type="button" id="m-l" class="btn">ВЛЕВО</button>
-          <button type="button" id="m-f" class="btn p">ОГОНЬ</button>
-          <button type="button" id="m-r" class="btn">ВПРАВО</button>
-        </div>
-      </div>
-    </section>
-  </main>
 
-  <div id="toast" class="toast hidden"></div>
-  <script src="app.js" defer></script>
-</body>
-</html>
+        <!-- БАНК ПРОБЕЛОВ -->
+        <div id="gaps-card" class="card warn-border hidden">
+          <div class="row space-between">
+            <h3>Выявленные пробелы (требуют закрытия)</h3>
+            <button type="button" id="btn-drill-gaps" class="btn warn-btn small-btn">Отработать только пробелы</button>
+          </div>
+          <div id="gaps-list" class="gaps-list"></div>
+        </div>
+
+        <!-- ОКНО ТЕСТИРОВАНИЯ -->
+        <div id="exam-runner" class="card hidden">
+          <div class="row space-between" style="margin-bottom:14px">
+            <span class="badge" id="ex-mode-badge">Режим: Полный контроль</span>
+            <span class="mono" id="ex-progress">Вопрос 1 из 5</span>
+          </div>
+          <h3 id="ex-question" class="exam-q">Текст вопроса</h3>
+          <div id="ex-options" class="exam-opts"></div>
+          <div id="ex-feedback" class="feedback hidden"></div>
+          <button type="button" id="ex-next" class="btn primary full hidden" style="margin-top:14px">Следующий вопрос</button>
+        </div>
+
+        <!-- ИТОГОВАЯ ДИАГНОСТИКА ПОСЛЕ ТЕСТА -->
+        <div id="exam-summary" class="card hidden">
+          <h2>Диагностический отчёт по попытке</h2>
+          <div class="summary-grid">
+            <div class="sum-item"><span class="muted">Результат</span><strong id="sum-score">0%</strong></div>
+            <div class="sum-item"><span class="muted">Закрыто тем</span><strong id="sum-ok">0</strong></div>
+            <div class="sum-item"><span class="muted">Отправлено в пробелы</span><strong id="sum-err">0</strong></div>
+          </div>
+          <p id="sum-verdict" class="muted" style="margin:14px 0"></p>
+          <button type="button" id="btn-retry-exam" class="btn primary">Пройти повторную проверку</button>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: КАБИНЕТ ПРЕПОДАВАТЕЛЯ (B2B АНАЛИТИКА) -->
+      <section id="tab-teacher" class="tab-view hidden">
+        <div class="sec-header">
+          <div>
+            <h1>Аналитика преподавателя и куратора</h1>
+            <p class="muted">Мониторинг успеваемости группы в реальном времени и выявление тем, которые не усвоил поток.</p>
+          </div>
+          <button type="button" id="btn-export-csv" class="btn primary">Выгрузить ведомость (.CSV)</button>
+        </div>
+
+        <div class="card">
+          <h3>Ссылка-приглашение для студенческой группы</h3>
+          <p class="muted small" style="margin:6px 0 12px">Отправьте эту ссылку в чат группы — результаты прохождения автоматически попадут в ведомость ниже.</p>
+          <div class="row">
+            <input type="text" id="invite-link" readonly class="readonly-input" />
+            <button type="button" id="btn-copy-invite" class="btn">Копировать ссылку</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Тепловая карта проблемных тем потока</h3>
+          <p class="muted small" style="margin-bottom:14px">Темы, в которых студенты допускают больше всего ошибок (рекомендуется разобрать на семинаре):</p>
+          <div id="heatmap-list" class="heatmap-col"></div>
+        </div>
+
+        <div class="card">
+          <h3>Ведомость группы (ИС-21 / Нархоз)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Студент</th>
+                  <th>Модуль</th>
+                  <th>Точность</th>
+                  <th>Статус допуска</th>
+                </tr>
+              </thead>
+              <tbody id="gradebook-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: РЕЙТИНГ ГРУППЫ -->
+      <section id="tab-rating" class="tab-view hidden">
+        <div class="sec-header">
+          <div>
+            <h1>Академический рейтинг потока</h1>
+            <p class="muted">Ранжирование по индексу регулярности, точности ответов и закрытию пробелов.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div id="leaderboard-list" class="lb-col"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО СМЕНЫ ПРОФИЛЯ -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Настройка учебного профиля</h3>
+      <input type="text" id="inp-fullname" placeholder="Ваше имя и группа (напр. Алихан, ИС-21)" />
+      <select id="inp-role" class="select-input full" style="margin-top:10px">
+        <option value="Студент">Роль: Студент</option>
+        <option value="Преподаватель">Роль: Преподаватель / Куратор</option>
+      </select>
+      <div class="row" style="margin-top:14px">
+        <button type="button" id="btn-cancel-profile" class="btn ghost">Отмена</button>
